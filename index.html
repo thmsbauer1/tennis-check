@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tennis-Check</title>
+<meta name="theme-color" content="#b4461f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tennis">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, sporty and calm: a court-side checklist you run through before playing
+   IDEA a clay court seen from above: the run-through travels from baseline to baseline
+   PICTURE the court with its stations (warm-up, technique, mental, match plan) and a ball that moves with progress
+   COLOUR clay red ground, deep court green, optic ball yellow as the one accent; night = same court under floodlight
+   TYPE Barlow Condensed (scoreboard lettering) + Barlow
+   LAYOUT clay header with court and focus chips, sticky tabs, then one band per station; phone stacks in one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1712);--ink:light-dark(#10241b,#ecf2ec);--mute:light-dark(#50625a,#a6b6ad);--line:light-dark(#dfe5e0,#24372d);--card:light-dark(#f3f6f2,#13231b);--clay:light-dark(#b4461f,#8a3415);--clay2:light-dark(#9c3b18,#722b11);--green:light-dark(#174a34,#0f3021);--green2:light-dark(#1f5c41,#174330);--ball:#d8f23a;--ballink:#14261c}
+:root{--court:#c4562c;--courtout:#b84b22;--courtframe:#8a3516}
+:root[data-surface=hard]{--clay:light-dark(#1f5fae,#184a87);--clay2:light-dark(#174d8f,#123a6b);--green:light-dark(#122a4d,#0c1d36);--green2:light-dark(#1d3d6b,#142c50);--court:#3b6fb3;--courtout:#4f8b58;--courtframe:#2f5f3a}
+:root[data-surface=grass]{--clay:light-dark(#2e6b2b,#22521f);--clay2:light-dark(#245722,#1a4018);--green:light-dark(#3b2560,#2a1a45);--green2:light-dark(#4b3278,#3a2660);--court:#5b9b3f;--courtout:#4d8a35;--courtframe:#2e5a24}
+.gs{display:none}
+:root[data-surface=grass] .gs{display:inline}
+.sdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;border:1.5px solid rgba(255,255,255,.8);vertical-align:-1px}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(36px,6vw,52px);font-weight:800}
+h2{font-size:clamp(32px,4.5vw,44px);font-weight:800}
+h3{font-size:22px;font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1040px;margin:0 auto}
+.top{background:var(--clay);color:#fff;padding-bottom:28px;padding-top:max(clamp(28px,4vw,56px),calc(env(safe-area-inset-top,0px) + 16px))}
+.row1{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:center;justify-content:space-between}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.seg{display:inline-flex;background:rgba(0,0,0,.2);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:none;color:#fff;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ball);color:var(--ballink)}
+.ghost{border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;min-height:44px;padding:0 16px;border-radius:999px;font-weight:600}
+.ghost.arm{background:#fff;color:var(--clay2)}
+.fig{position:relative;height:clamp(140px,22vw,200px);margin-top:20px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+#ball{transition:transform .8s cubic-bezier(.3,1.3,.5,1)}
+.stations{display:grid;gap:8px;margin-top:10px}
+.st{display:block;text-decoration:none;color:#fff;background:rgba(0,0,0,.16);border-radius:10px;padding:8px 10px}
+.st b{display:block;font-family:"Barlow Condensed";font-size:20px;line-height:1.1}
+.st span{font-size:14px;opacity:.9;white-space:nowrap}
+.st.done{background:var(--ball);color:var(--ballink)}
+.meter{height:4px;background:rgba(255,255,255,.25);border-radius:2px;margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ball)}
+.st.done .meter{background:rgba(0,0,0,.15)}.st.done .meter i{background:var(--ballink)}
+.fokus{margin-top:18px}
+.fokus h3{font-size:20px;margin-bottom:8px}
+.fl{display:flex;flex-wrap:wrap;gap:8px}
+.fchip{border:0;background:#fff;color:var(--ink);text-align:left;border-radius:12px;padding:8px 12px;max-width:100%;font-size:15px;line-height:1.35;min-height:44px}
+:root[data-theme=dark] .fchip{color:#10241b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fchip{color:#10241b}}
+.fchip b{color:var(--clay2);margin-right:4px}
+.fword{background:var(--ball);color:var(--ballink)}
+.small{font-size:14px;opacity:.9;margin:8px 0 0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
+.tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.tabs a:hover{border-color:var(--clay)}
+.sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
+.count{font-family:"Barlow Condensed";font-size:24px;font-weight:700;color:var(--clay);white-space:nowrap}
+.lead{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.warm{display:grid;gap:12px}
+@media(min-width:900px){.warm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.ex{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.ex.on{border-color:var(--clay)}
+.ex.on h3,.ex.on p{opacity:.6}
+.ex h3{font-size:21px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.dur{font-family:Barlow;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap}
+.ex p{margin:4px 0 0;font-size:15.5px}
+.ex .tip{color:var(--clay);font-weight:600;font-size:15px}
+.chk{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--bg);display:grid;place-items:center;padding:0}
+.chk svg{width:22px;height:22px;opacity:0}
+.chk[aria-pressed=true]{background:var(--clay);border-color:var(--clay);color:#fff}
+.chk[aria-pressed=true] svg{opacity:1}
+.tbtn{min-width:72px;min-height:44px;border-radius:999px;border:1.5px solid var(--clay);background:none;color:var(--clay);font-weight:700;font-variant-numeric:tabular-nums}
+.tbtn.run{background:var(--clay);color:#fff}
+.hint{margin-top:16px;background:var(--card);border-left:0;border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.hint ul{margin:6px 0 0;padding-left:20px}
+.alt{background:var(--card)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border:1.5px solid var(--line);background:var(--bg);min-height:44px;padding:0 14px;border-radius:999px;font-weight:600}
+.chip.sel{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.ok::after{content:" ✓";color:var(--clay)}
+.chip.sel.ok::after{color:var(--ball)}
+.sp{display:grid;gap:18px}
+@media(min-width:800px){.sp{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.pts{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.pts li{display:grid;grid-template-columns:7.2em minmax(0,1fr) 44px;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 8px 8px 14px}
+.ph{font-family:"Barlow Condensed";font-weight:700;font-size:18px;color:var(--clay)}
+.star{width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--mute)}
+.star svg{width:24px;height:24px}
+.star[aria-pressed=true]{color:var(--clay)}
+.star[aria-pressed=true] path{fill:currentColor}
+@media(max-width:600px){.pts li{grid-template-columns:minmax(0,1fr) 44px}.ph{grid-column:1/-1;margin-bottom:-6px}}
+.side{display:grid;gap:12px;align-content:start}
+.word{background:var(--clay);color:#fff;border-radius:14px;padding:16px 18px}
+.word small{display:block;font-size:14px;opacity:.85}
+.word b{font-family:"Barlow Condensed";font-size:clamp(30px,4vw,38px);line-height:1.05;display:block;margin-top:4px}
+.fix{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fix p{margin:4px 0 0}
+.fix .k{font-weight:700}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:none;font-weight:700}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn.pri[aria-pressed=true]{background:var(--clay);border-color:var(--clay);color:#fff}
+.msg{color:var(--clay);font-weight:600;min-height:1.5em;margin:8px 0 0}
+.green{background:var(--green);color:#f1f6f1}
+.green .lead{color:#c9dacf}
+.green .count{color:var(--ball)}
+.mg{display:grid;gap:14px}
+@media(min-width:860px){.mg{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.col{display:grid;gap:14px;align-content:start}
+.panel{background:var(--green2);border-radius:16px;padding:16px 18px}
+.ph2{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.ph2 h3{font-size:24px}
+.md{min-height:40px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;padding:0 14px;font-weight:600}
+.md[aria-pressed=true]{background:var(--ball);color:var(--ballink);border-color:var(--ball)}
+.aff{background:var(--ball);color:var(--ballink);border-radius:18px;padding:22px 20px 16px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.aff .q{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(30px,4.2vw,42px);line-height:1.08;text-wrap:balance}
+.aff .btnrow .btn{border-color:var(--ballink);color:var(--ballink)}
+.aff .btn.pri{background:var(--ballink);color:var(--ball)}
+.aff .sub{font-size:14px;font-weight:600}
+.mine{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.mine li{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(0,0,0,.18);border-radius:10px;padding:4px 4px 4px 12px}
+.x{width:40px;height:40px;border:0;background:none;color:#fff;border-radius:50%;font-size:22px;flex:none}
+.addf{display:flex;gap:8px;margin-top:10px}
+.addf input{flex:1;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.15);color:#fff;padding:0 12px}
+.addf input::placeholder{color:#b9cdbf}
+.addf button{min-height:44px;border-radius:10px;border:0;background:var(--ball);color:var(--ballink);font-weight:700;padding:0 16px}
+.pacer{display:flex;align-items:center;gap:18px}
+.pball{width:96px;height:96px;flex:none;display:grid;place-items:center}
+.pball svg{width:96px;height:96px;transform:scale(.55);transition:transform 4s ease-in-out}
+.pball.big svg{transform:scale(1)}
+.atxt{font-family:"Barlow Condensed";font-size:28px;font-weight:700;line-height:1.1}
+.rout{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:r}
+.rout li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px}
+.rout li::before{counter-increment:r;content:counter(r);width:30px;height:30px;border-radius:50%;background:var(--ball);color:var(--ballink);display:grid;place-items:center;font-weight:700}
+.rout b{display:block}
+.panel p{margin:4px 0 0}
+.merk{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));margin-top:6px}
+.mk{display:flex;justify-content:space-between;gap:6px;align-items:center;background:var(--green2);border-radius:12px;padding:6px 6px 6px 14px;font-weight:600}
+.mk .star{color:#c9dacf}.mk .star[aria-pressed=true]{color:var(--ball)}
+.srcnote{font-size:14px;color:#c9dacf;margin-top:8px}
+.sgrid{display:grid;gap:18px}
+@media(min-width:860px){.sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.box h3{margin-bottom:10px}
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.fld input{width:100%;font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.sched{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.sched li{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px}
+.sched b{font-family:"Barlow Condensed";font-size:22px;color:var(--clay);white-space:nowrap;min-width:5.6em}
+.rules{margin:0;padding-left:20px;display:grid;gap:8px}
+.bag{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr))}
+.bi{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:6px 12px 6px 6px;text-align:left;min-height:52px}
+.bi .chk{width:38px;height:38px;flex:none}
+.bi.on{border-color:var(--clay)}
+footer{padding:22px max(5vw,16px) 36px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+.legend{font-size:15px;color:var(--mute);margin:-8px 0 16px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.dot.l1{background:#a9c41c}.dot.l2{background:var(--clay)}.dot.l3{background:var(--ink)}
+.chip.sel .dot.l3{background:var(--bg)}
+.tp{display:grid;gap:22px;margin-top:4px}
+@media(min-width:760px){.tp{grid-template-columns:minmax(0,360px) minmax(0,1fr);align-items:start}}
+.tc{background:var(--courtframe);border-radius:18px;padding:10px;display:grid;gap:10px}
+.tc svg{display:block;width:100%;height:auto;max-height:64vh}
+.tcap{font-family:"Barlow Condensed";font-size:24px;font-weight:700;line-height:1.15;color:#fff;min-height:2.3em;padding:0 6px}
+.tctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 4px 4px}
+.tctl button{min-height:44px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;font-weight:700;padding:0 14px}
+.tctl button.pri{background:var(--ball);color:var(--ballink);border-color:var(--ball)}
+.tctl button:disabled{opacity:.35;cursor:default}
+.tstep{color:rgba(255,255,255,.85);font-size:14px;margin-left:auto;white-space:nowrap}
+.pl{transition:transform .8s ease-in-out}
+#tball{transition:transform .7s linear}
+.still .pl,.still #tball{transition:none}
+.tpath{stroke:#d8f23a;stroke-width:1.6;stroke-dasharray:4 3;fill:none;transition:opacity .3s}
+.tzone{fill:rgba(216,242,58,.32);stroke:#d8f23a;stroke-width:1}
+.tdz{fill:rgba(224,65,43,.35);stroke:#ff6a4d;stroke-width:1;stroke-dasharray:3 2}
+.tcone{fill:rgba(255,255,255,.2)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.bdg{font-size:14px;font-weight:700;border-radius:999px;padding:3px 10px;background:var(--card);border:1px solid var(--line)}
+.bdg.l1{background:var(--ball);color:var(--ballink);border-color:var(--ball)}
+.bdg.l2{background:var(--clay);color:#fff;border-color:var(--clay)}
+.bdg.l3{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tdl{margin:14px 0}
+.tdl dt{font-weight:700;margin-top:12px}
+.tdl dd{margin:2px 0 0;max-width:62ch}
+.hide{display:none!important}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}#ball,.pl,#tball,.tpath{transition:none!important}.pball svg{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band">
+ <div class="wrap">
+  <div class="row1">
+   <h1>Tennis-Check</h1>
+   <div class="seg" role="group" aria-label="Spieler" id="profSeg">
+    <button data-act="prof" data-v="thomas">Thomas</button>
+    <button data-act="prof" data-v="philip">Philip</button>
+   </div>
+  </div>
+  <div class="row2">
+   <div class="seg" role="group" aria-label="Anlass" id="modeSeg">
+    <button data-act="mode" data-v="training">Training</button>
+    <button data-act="mode" data-v="match">Spiel &amp; Turnier</button>
+   </div>
+   <button class="ghost" id="reset" data-act="reset">Neuer Durchgang</button>
+  </div>
+  <div class="row2">
+   <div class="seg" role="group" aria-label="Belag" id="surfSeg">
+    <button data-act="surf" data-v="sand" title="Sand wie in Paris"><span class="sdot" style="background:#c4562c"></span>Sand</button>
+    <button data-act="surf" data-v="hard" title="Hartplatz wie in New York und Melbourne"><span class="sdot" style="background:#3b6fb3"></span>Hartplatz</button>
+    <button data-act="surf" data-v="grass" title="Rasen wie in Wimbledon"><span class="sdot" style="background:#5b9b3f"></span>Rasen</button>
+   </div>
+  </div>
+  <p class="small" id="surfTip"></p>
+  <div class="fig" id="courtFig"><svg id="court" aria-label="Fortschritt auf dem Platz" role="img"></svg></div>
+  <div class="stations" id="stations"></div>
+  <div class="fokus">
+   <h3>Mein Fokus heute</h3>
+   <div class="fl" id="fokus"></div>
+   <p class="small" id="fokusHint"></p>
+  </div>
+ </div>
+</header>
+
+<nav class="tabs" id="tabs">
+ <a href="#aufwaermen">Aufwärmen</a><a href="#technik">Technik</a><a href="#taktik">Taktik</a><a href="#mental">Mental</a><a href="#spiel" id="tabSpiel">Matchplan</a>
+</nav>
+
+<main>
+ <section id="aufwaermen" class="band">
+  <div class="wrap">
+   <div class="sh"><h2>Aufwärmen</h2><span class="count" id="wCount"></span></div>
+   <p class="lead" id="wLead"></p>
+   <div class="warm" id="warm"></div>
+   <div class="hint" id="wHint"></div>
+  </div>
+ </section>
+
+ <section id="technik" class="band alt">
+  <div class="wrap">
+   <div class="sh"><h2>Technik</h2><span class="count" id="sCount"></span></div>
+   <p class="lead">Jeden Schlag kurz im Kopf durchgehen. Mit dem Stern wählst du bis zu drei Punkte, die du heute bewusst umsetzen willst. Weniger ist mehr.</p>
+   <div class="chips" id="chips"></div>
+   <div id="spanel"></div>
+  </div>
+ </section>
+
+ <section id="taktik" class="band">
+  <div class="wrap">
+   <div class="sh"><h2>Taktik &amp; Spielzüge</h2><span class="count" id="tCount"></span></div>
+   <p class="lead">Spielzüge Schritt für Schritt auf dem Platz, von Basis bis Fortgeschritten. Abspielen, mitdenken und markieren, was schon sitzt.</p>
+   <p class="legend">Du bist D und spielst von unten, G ist der Gegner, P dein Doppelpartner. Gelb: Zielzone, Rot: Reichweite des Gegners. Annahme: alle Rechtshänder.</p>
+   <div class="chips" id="tlv" style="margin-bottom:10px"></div>
+   <div class="chips" id="tlist"></div>
+   <div id="tpanel"></div>
+  </div>
+ </section>
+
+ <section id="mental" class="band green">
+  <div class="wrap">
+   <div class="sh"><h2>Mental</h2><span class="count" id="mCount"></span></div>
+   <p class="lead">Kopf frei, Körper ruhig, Plan klar. Vier kurze Teile, zusammen etwa fünf Minuten.</p>
+   <div class="mg">
+    <div class="col">
+     <div class="aff">
+      <div><div class="sub" id="affSub"></div><div class="q" id="affQ"></div></div>
+      <div class="btnrow">
+       <button class="btn pri" data-act="affnext">Nächster Satz</button>
+       <button class="btn" data-act="affrand">Zufällig</button>
+       <button class="btn" data-act="afffav" id="affFav">Merken</button>
+       <button class="btn" data-act="mdone" data-id="aff" data-md>Gelesen</button>
+      </div>
+     </div>
+     <div class="panel">
+      <div class="ph2"><h3>Meine Sätze</h3></div>
+      <ul class="mine" id="mine"></ul>
+      <form class="addf" id="addf"><input id="ownIn" maxlength="140" placeholder="Eigenen Satz hinzufügen" aria-label="Eigener Satz"><button type="submit">Hinzufügen</button></form>
+     </div>
+    </div>
+    <div class="col">
+     <div class="panel">
+      <div class="ph2"><h3>Atmen: 4 ein, 6 aus</h3><button class="md" data-act="mdone" data-id="atem" data-md>Erledigt</button></div>
+      <div class="pacer">
+       <div class="pball" id="pball"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#d8f23a"/><path d="M-30 -35 Q-8 0 -30 35" fill="none" stroke="#fff" stroke-width="5"/><path d="M30 -35 Q8 0 30 35" fill="none" stroke="#fff" stroke-width="5"/></svg></div>
+       <div><div class="atxt" id="atxt">Eine Minute</div><p>Längeres Ausatmen beruhigt den Puls. Sechs Runden, der Ball zeigt den Rhythmus.</p></div>
+      </div>
+      <div class="btnrow" style="margin-top:10px"><button class="md" data-act="breathe" id="bBtn">Atemübung starten</button></div>
+     </div>
+     <div class="panel">
+      <div class="ph2"><h3>Kino im Kopf</h3><button class="md" data-act="mdone" data-id="vis" data-md>Erledigt</button></div>
+      <p id="visTxt"></p>
+     </div>
+     <div class="panel">
+      <div class="ph2"><h3>Routine zwischen den Punkten</h3><button class="md" data-act="mdone" data-id="rout" data-md>Erledigt</button></div>
+      <ol class="rout">
+       <li><div><b>Abschütteln</b>Schläger in die andere Hand, kurze Faust oder ruhiger Blick nach oben, egal wie der Punkt ausging.</div></li>
+       <li><div><b>Erholen</b>Locker zurückgehen, langsam ausatmen, auf die Saiten schauen.</div></li>
+       <li><div><b>Planen</b>Spielstand ansagen und eine Absicht wählen: Wohin geht der nächste Aufschlag oder Return?</div></li>
+       <li><div><b>Ritual</b>Immer gleich, z. B. dreimal prellen, ausatmen, los. Ab jetzt nur noch spielen.</div></li>
+      </ol>
+      <p class="srcnote">Nach dem Vier-Phasen-Modell des Sportpsychologen Jim Loehr.</p>
+     </div>
+    </div>
+   </div>
+   <h3 style="margin:26px 0 6px;font-size:26px">Merksätze</h3>
+   <div class="merk" id="merk"></div>
+  </div>
+ </section>
+
+ <section id="spiel" class="band">
+  <div class="wrap">
+   <div class="sh"><h2>Matchplan</h2><span class="count" id="bCount"></span></div>
+   <p class="lead">Vor dem Spiel einmal ausfüllen und kurz vor dem ersten Ball nochmal lesen. Das Fokus-Wort erscheint oben bei deinem Fokus.</p>
+   <div class="sgrid">
+    <div class="box" id="plan"></div>
+    <div class="box">
+     <h3>Ablauf am Spieltag</h3>
+     <ul class="sched">
+      <li><b>2–3 Std. vorher</b><span>Normale Mahlzeit mit Nudeln, Reis oder Brot. Nichts Neues ausprobieren.</span></li>
+      <li><b>60 Min. vorher</b><span>An der Anlage sein, anmelden, Platz und Belag anschauen.</span></li>
+      <li><b>30 Min. vorher</b><span>Aufwärmprogramm aus dieser App.</span></li>
+      <li><b>10 Min. vorher</b><span>Matchplan lesen, Atemübung, Fokus-Wort sagen.</span></li>
+      <li><b>Seitenwechsel</b><span>Trinken, abtrocknen, kurz fragen: Was klappt? Was ändere ich?</span></li>
+     </ul>
+    </div>
+    <div class="box">
+     <h3>Taktik-Grundregeln</h3>
+     <ol class="rules">
+      <li><b>Ball im Spiel halten.</b> Auf diesem Niveau entscheiden Fehler die meisten Punkte, nicht Gewinnschläge.</li>
+      <li><b>Cross spielen.</b> Das Netz ist in der Mitte niedriger und der Platz diagonal länger.</li>
+      <li><b>Erster Aufschlag mit hoher Quote.</b> Lieber mit etwa 70 % Tempo und drin.</li>
+      <li><b>Die schwächere Seite suchen.</b> Meist ist es die Rückhand des Gegners.</li>
+      <li><b>Läuft es, nichts ändern.</b> Läuft es nicht, Plan B ausprobieren.</li>
+     </ol>
+    </div>
+    <div class="box">
+     <h3>Tasche packen</h3>
+     <div class="bag" id="bag"></div>
+    </div>
+   </div>
+  </div>
+ </section>
+</main>
+<footer>Allgemeine Trainingshinweise für Freizeit- und Vereinsspieler. Bei Schmerzen oder Beschwerden Trainer oder Arzt fragen. Deine Haken, Sterne und Sätze bleiben in diesem Browser gespeichert.</footer>
+
+<script>
+{
+const CHECK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+const WARM_ADULT=[
+ {id:'a1',t:'Puls hochfahren',s:180,d:'Locker um den Platz traben, dann Sidesteps und Kreuzschritte entlang der Grundlinie. Ziel: warm und leicht außer Atem, nicht erschöpft.'},
+ {id:'a2',t:'Füße, Waden, Achillessehne',s:90,d:'Fußkreisen, 15× langsam auf die Zehenspitzen und ab, dann 20 kleine federnde Hopser auf dem Vorfuß.',tip:'Wade und Achillessehne sind ab 50 die häufigste Schwachstelle. Nie kalt sprinten.'},
+ {id:'a3',t:'Beinpendel',s:60,d:'Am Netzpfosten festhalten, je Bein 10× vor und zurück und 10× seitlich vor dem Körper. Die Bewegung langsam größer werden lassen.'},
+ {id:'a4',t:'Ausfallschritt mit Drehung',s:60,d:'Je Seite 5 große Schritte nach vorn, den Oberkörper über das vordere Bein drehen. Das Knie bleibt über dem Fuß.'},
+ {id:'a5',t:'Schulter wecken',s:120,d:'Armkreisen klein bis groß, vorwärts und rückwärts. Mit Theraband: 12× Außenrotation je Arm (Ellenbogen am Körper) und 12× das Band vor der Brust auseinanderziehen.',tip:'Schützt die Rotatorenmanschette vor den ersten Aufschlägen.'},
+ {id:'a6',t:'Handgelenk und Unterarm',s:30,d:'Handgelenke kreisen, Finger spreizen und schließen, den Unterarm mit Handfläche nach oben und nach unten je 10 Sekunden sanft dehnen.'},
+ {id:'a7',t:'Rumpf drehen',s:60,d:'Schläger quer auf die Schultern legen, die Hüfte bleibt ruhig, den Oberkörper 10× langsam nach links und rechts drehen.'},
+ {id:'a8',t:'Beinarbeit aktivieren',s:120,d:'Skippings und Anfersen über die halbe Platzbreite, dann Split-Step und zwei schnelle Schritte in vier Richtungen.'},
+ {id:'a9',t:'Schattenschläge',s:60,d:'Ohne Ball je 5 Vorhand, Rückhand und Aufschlag, erst langsam, dann im Spieltempo. Dabei an den Fokus von heute denken.'},
+ {id:'a10',t:'Kleinfeld einspielen',s:240,d:'Von der T-Linie kontrolliert hin und her, nach 2–3 Minuten Schritt für Schritt nach hinten. Aufschläge erst danach und mit halbem Tempo beginnen.'}
+];
+const WARM_KID=[
+ {id:'k1',t:'Linienlauf',s:120,d:'Von Linie zu Linie laufen: vorwärts, rückwärts, seitwärts. Jede Linie mit der Hand antippen.'},
+ {id:'k2',t:'Hampelmann und Schlittschuh',s:45,d:'20 Hampelmänner, dann 10 Schlittschuh-Sprünge von einem Bein aufs andere.'},
+ {id:'k3',t:'Propeller-Arme',s:45,d:'Arme groß vorwärts und rückwärts kreisen, dann gegeneinander wie ein Propeller.'},
+ {id:'k4',t:'Ninja-Ausfallschritte',s:60,d:'Je Seite 5 große Schritte, dabei den Oberkörper zum vorderen Bein drehen. Langsam und stabil wie ein Ninja.'},
+ {id:'k5',t:'Sprint-Spiel',s:60,d:'Split-Step, dann auf Zuruf in eine Ecke sprinten und zurück. 6 Durchgänge.'},
+ {id:'k6',t:'Ballgefühl',s:60,d:'Ball 20× auf dem Schläger tippen, 20× auf den Boden prellen, dann abwechselnd mit Vorder- und Rückseite.'},
+ {id:'k7',t:'Schattenschläge',s:45,d:'Je 5 Vorhand, Rückhand und Aufschlag ohne Ball, immer mit Split-Step davor.'},
+ {id:'k8',t:'Kleinfeld einspielen',s:180,d:'Von der T-Linie locker hin und her, dann langsam nach hinten. Erst sicher, dann schneller.'}
+];
+const HINT_ADULT='<b>Ü50-Regeln</b><ul><li>Vor dem Spiel dynamisch bewegen. Lange gehaltene Dehnungen erst nach dem Spiel.</li><li>Die ersten Minuten im Spiel noch nicht voll durchziehen, besonders beim Aufschlag.</li><li>Vorher und bei jedem Seitenwechsel trinken.</li></ul>';
+const HINT_KID='<b>Für Spieltage</b><ul><li>Etwa 30 Minuten vor dem Match mit dem Aufwärmen anfangen, dann direkt aufs Einspielen.</li><li>Zwischendurch trinken, nicht erst wenn du Durst hast.</li></ul>';
+
+const STROKES=[
+ {id:'bs',n:'Grundstellung & Split-Step',w:'Hüpf – lande – los',pts:[['Bereit','Füße etwas mehr als schulterbreit, Knie leicht gebeugt, Gewicht auf den Fußballen.'],['Bereit','Schläger vor dem Körper, Schlägerkopf etwa auf Brusthöhe, freie Hand am Schlägerhals.'],['Timing','Split-Step genau dann, wenn der Gegner den Ball trifft: kleiner Hüpfer, Landung auf beiden Ballen.'],['Start','Der erste Schritt ist eine Drehung zum Ball, kein Rückwärtslaufen.'],['Danach','Nach jedem Schlag zurück zur Mitte, nicht stehen bleiben und zuschauen.']],f:['Steht beim Treffpunkt des Gegners still auf den Fersen.','Split-Step innerlich mitsprechen: „Hopp“ in dem Moment, in dem der Gegner trifft.']},
+ {id:'vh',n:'Vorhand',w:'Drehen – fallen – durch',pts:[['Griff','Eastern- oder Semi-Western-Griff, Hand locker: auf einer Skala bis 10 etwa 3–4.'],['Ausholen','Früh eindrehen: Schultern drehen, die freie Hand zeigt auf den ankommenden Ball.'],['Stand','Halboffen oder offen, Gewicht auf das äußere Bein laden.'],['Schwung','Der Schlägerkopf fällt unter den Ball und schwingt von tief nach hoch. Das gibt Topspin.'],['Treffpunkt','Vor dem Körper und seitlich, etwa auf Hüfthöhe. Der Kopf bleibt am Treffpunkt ruhig.'],['Ausschwung','Hüfte und Schultern drehen zum Netz, der Schläger endet über der anderen Schulter.']],f:['Ball zu spät getroffen, er geht ins Netz oder seitlich weg.','Früher eindrehen und den Treffpunkt bewusst weiter vorne suchen.']},
+ {id:'rh',n:'Rückhand beidhändig',w:'Drehen – Schritt – hoch raus',pts:[['Griff','Untere Hand Kontinentalgriff, obere Hand Eastern-Vorhandgriff. Die obere Hand führt.'],['Ausholen','Früh mit beiden Händen eindrehen, die Schulter zeigt zum Ball, der Rücken leicht zum Netz.'],['Stand','Seitstellung oder halboffen, Schritt mit dem vorderen Bein Richtung Ball.'],['Schwung','Von tief nach hoch, wie eine Vorhand mit der oberen Hand.'],['Treffpunkt','Vor dem vorderen Bein, die Arme dabei fast gestreckt.'],['Ausschwung','Hoch über die Schlagarm-Schulter, beide Hände bleiben am Griff.']],f:['Der Ball wird nur mit den Armen geschoben.','Mehr Schulterdrehung beim Ausholen und die Rückdrehung als Antrieb nutzen.']},
+ {id:'sl',n:'Rückhand-Slice',w:'Hoch – schneiden – lang',pts:[['Griff','Kontinentalgriff.'],['Ausholen','Schläger hoch hinter die Schulter, Schlägerfläche leicht geöffnet.'],['Schwung','Von hoch nach tief und nach vorn durch den Ball, nicht nach unten hacken.'],['Treffpunkt','Vor dem vorderen Bein, die Schulter bleibt seitlich geschlossen.'],['Balance','Die freie Hand geht beim Treffen nach hinten, wie ausgebreitete Flügel.'],['Ausschwung','Lang in Zielrichtung durchschwingen, der Schläger endet etwa auf Schulterhöhe.']],f:['Der Slice fliegt zu hoch und zu kurz.','Schlägerfläche weniger öffnen und länger Richtung Ziel durchschwingen.']},
+ {id:'af',n:'Aufschlag',w:'Werfen – laden – strecken',pts:[['Griff','Kontinentalgriff, der „Hammergriff“.'],['Stand','Seitlich, vorderer Fuß etwa 45° zur Grundlinie, Gewicht zuerst hinten.'],['Ballwurf','Mit gestrecktem Arm ruhig nach oben, leicht vor den Körper und zur Schlagarmseite. Einen schlechten Wurf fangen.'],['Laden','Trophäenposition: Knie gebeugt, Wurfarm zeigt nach oben, Schläger hinter dem Kopf.'],['Treffen','Aus den Beinen nach oben strecken, Ball am höchsten Punkt treffen, der Unterarm dreht ein.'],['Rhythmus','Locker und gleichmäßig statt hart. Ein sicherer erster Aufschlag ist mehr wert als ein schneller.']],f:['Der Ballwurf wackelt, der Aufschlag wird hektisch.','Vor jedem Aufschlag dasselbe Ritual, dann langsam und hoch werfen.']},
+ {id:'re',n:'Return',w:'Split – kurz – fest',pts:[['Position','Etwa an der Grundlinie, so dass du beide Seiten erreichst. Bei starkem Aufschlag einen Schritt zurück.'],['Timing','Split-Step, wenn der Aufschläger den Ball trifft.'],['Ausholen','Kurz: Die Schulterdrehung reicht, kein großer Rückschwung.'],['Treffen','Fest und vor dem Körper, das Tempo des Aufschlags mitnehmen.'],['Ziel','Sicher und tief in die Mitte oder cross. Der Return muss nur ins Feld.']],f:['Zu großes Ausholen, der Ball kommt zu spät.','Den Return wie einen Volley denken: kurz blocken und nach vorne durchschwingen.']},
+ {id:'vo',n:'Volley',w:'Fangen statt schlagen',pts:[['Griff','Kontinentalgriff, dann musst du am Netz nicht umgreifen.'],['Bereit','Split-Step, Schläger vor dem Körper.'],['Ausholen','Fast keins: Der Schläger bleibt im Blickfeld, die Schulter dreht leicht.'],['Treffen','Vor dem Körper, Schlägerkopf über dem Handgelenk, Handgelenk fest.'],['Schritt','Kurzer Punch mit Schritt nach vorn, bei Rechtshändern an der Vorhand mit links, an der Rückhand mit rechts.'],['Tief','Bei tiefen Bällen in die Knie gehen, statt den Schlägerkopf fallen zu lassen.']],f:['Der Ball fliegt ins Aus, weil zu viel geschwungen wird.','Ausholen weglassen, nur blocken und mit dem Schritt Druck geben.']},
+ {id:'sm',n:'Schmetterball',w:'Drehen – zeigen – treffen',pts:[['Drehen','Sofort seitlich drehen, sobald du den hohen Ball siehst.'],['Zeigen','Die freie Hand zeigt auf den Ball, der Schläger geht direkt hoch hinter den Kopf.'],['Beine','Mit Sidesteps oder Kreuzschritten unter den Ball, nicht rückwärts laufen.'],['Treffen','Hoch und vor dem Körper, wie beim Aufschlag.'],['Ziel','Platzierung schlägt Tempo: in die offene Ecke.']],f:['Der Ball fällt hinter den Kopf.','Früher seitlich drehen und mit kleinen Schritten hinter den Ball kommen.']}
+];
+const AFF_ADULT=['Ich spiele Ball für Ball.','Mein Körper weiß, was zu tun ist. Ich lasse ihn machen.','Fehler gehören dazu. Ich atme aus und mache weiter.','Ruhige Hand, klarer Kopf, schnelle Füße.','Ich spiele mit Plan und mit Mut.','Jede Trainingsstunde macht mich besser.','Ich bewerte nicht, ich korrigiere.','Ich genieße es, auf dem Platz zu stehen.','Ich bin gut aufgewärmt und gut vorbereitet.','Lockerer Arm, voller Schwung.'];
+const AFF_KID=['Ich gebe bei jedem Ball mein Bestes.','Fehler gehören dazu. Daraus lerne ich.','Ich bin schnell auf den Beinen.','Ich atme ruhig, bevor ich aufschlage.','Ich spiele mutig.','Nächster Punkt, neue Chance.','Ich bin fair zu meinem Gegner.','Ich habe Spaß am Spiel.','Ich kämpfe bis zum letzten Ball.','Ich habe viel trainiert und bin bereit.'];
+const MERK=['Ball sehen, Ball treffen: bis auf die Saiten schauen.','Hoch übers Netz, tief ins Feld.','Cross ist sicher, longline mit Plan.','Füße zuerst, dann der Arm.','Erst Länge, dann Tempo.','Spiel den Punkt, nicht den Spielstand.','Nach dem Schlag zurück zur Mitte.','Zweiter Aufschlag: Spin und Höhe statt Hoffnung.','Bei Wind: kürzer ausholen, mehr Schritte.','Never change a winning game.'];
+const VIS_ADULT='Augen schließen, eine Minute. Sieh dich drei saubere Vorhände spielen: früh drehen, vorne treffen, hoch ausschwingen. Dann einen ruhigen Ballwurf und einen sicheren ersten Aufschlag. Spüre, wie locker der Arm dabei ist.';
+const VIS_KID='Augen zu, eine Minute Kino im Kopf: Du machst den Split-Step, läufst zum Ball und spielst eine starke Vorhand cross. Dann schlägst du auf und gewinnst den Punkt. Wie fühlt sich das an?';
+const BAG=['Schläger, am besten zwei','Overgrips','Trinkflasche, voll','Snack, z. B. Banane','Handtuch','Ersatzshirt und Socken','Bälle (beim Turnier vorher klären)','Pflaster und Tape','Kappe und Sonnencreme','Ansetzung: Uhrzeit, Anlage, Platz'];
+const PLAN=[['str','Meine Stärke heute','z. B. sichere Vorhand cross'],['a','Plan A','z. B. lang auf die Rückhand spielen'],['b','Plan B, falls es nicht läuft','z. B. höher und sicherer, mehr Slice'],['wort','Mein Fokus-Wort','z. B. Füße']];
+const MIDS=['aff','atem','vis','rout'];
+const LV=['Alle','Basis','Aufbau','Fortgeschritten'];
+const ZR=[6.5,0,3.1,4.5],ZL=[1.37,0,3.1,4.5];
+const TACT=[
+ {id:'cross',lv:1,cat:'Grundlinie',n:'Cross ist der sichere Weg',w:'Cross, tief, zurück',
+  wann:'Im neutralen Ballwechsel von der Grundlinie, wenn du keinen klaren Vorteil hast.',
+  why:'Das Netz ist in der Mitte etwa 15 cm niedriger als außen, und die Diagonale ist fast 1,4 m länger als longline. Mehr Platz, weniger Fehler.',
+  risk:'Cross ist nur mit Netzabstand und Länge sicher. Nicht flach und knapp spielen.',
+  s:{Y:[6,24.5],G:[3,-.6]},st:[{c:'Grundlinienduell. Du stehst unten, der Gegner oben.'},
+  {b:[[3,-.6],[8.4,23.9]],m:{Y:[7.6,24.2]},c:'Der Gegner spielt cross auf deine Vorhand.'},
+  {b:[[8.4,23.9],[2.2,1.8]],z:[1.37,0,3.4,5],m:{G:[2,-.4]},c:'Du spielst cross zurück, hoch übers Netz und tief.'},
+  {m:{Y:[6.4,24.5]},k:[[2,-.4],[1.37,23.77],[9.6,18.3]],c:'Erholen: einen Schritt rechts von der Mitte. Dort liegt die Mitte seiner möglichen Antworten.'}]},
+ {id:'mitte',lv:1,cat:'Defensive',n:'Unter Druck: tief in die Mitte',w:'Hoch, tief, Mitte',
+  wann:'Wenn du weit aus dem Feld gedrängt wirst oder spät dran bist.',
+  why:'Aus der Mitte hat der Gegner kaum Winkel. Ein hoher, tiefer Ball verschafft dir Zeit, wieder in Position zu kommen.',
+  risk:'Nicht kurz in die Mitte: Ein kurzer Ball dort lädt zum Angriff ein.',
+  s:{Y:[6,24.5],G:[5.485,-.6]},st:[{c:'Der Gegner setzt dich unter Druck.'},
+  {b:[[5.485,-.6],[10.3,23.6]],m:{Y:[9.5,24]},c:'Ein tiefer Ball weit auf deine Vorhand. Du kommst gerade noch hin.'},
+  {b:[[10.3,23.6],[5.485,1.6]],z:[3.5,0,4,4.5],c:'Antwort: hoch und tief in die Mitte. Kein riskanter Winkel aus der Not.'},
+  {m:{Y:[5.8,24.5]},k:[[5.485,-.6],[1.37,23.77],[9.6,23.77]],c:'Aus der Mitte hat er kaum Winkel. Du hast Zeit, zurück in Position zu laufen.'}]},
+ {id:'laenge',lv:1,cat:'Grundlinie',n:'Höhe und Länge',w:'Hoch drüber, tief rein',
+  wann:'In jedem Grundlinienduell, besonders wenn es gerade wackelt.',
+  why:'Ein langer Ball drückt den Gegner nach hinten. Von dort kann er kaum angreifen, und seine Antwort wird kürzer.',
+  risk:'Länge kommt aus Höhe, nicht aus mehr Kraft. Lieber höher übers Netz als härter schlagen.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Ganz normaler Ballwechsel.'},
+  {b:[[5.485,-.6],[6.4,23.9]],c:'Der Ball kommt mittig zu dir.'},
+  {b:[[6.4,23.9],[4.4,2]],z:[1.37,0,8.23,4],c:'Ziel ist das hintere Drittel. Den Ball 1–2 m über die Netzkante spielen.'},
+  {m:{G:[4.4,-2.4]},c:'Der lange Ball drückt ihn nach hinten. Seine Antwort wird kürzer und harmloser.'}]},
+ {id:'return',lv:1,cat:'Return',n:'Return tief in die Mitte',w:'Kurz, fest, Mitte',
+  wann:'Bei jedem Aufschlag, den du nicht sicher angreifen kannst, vor allem beim ersten.',
+  why:'Die Mitte ist das größte Ziel und nimmt dem Aufschläger den Winkel für seinen nächsten Ball.',
+  risk:'Beim zweiten Aufschlag darfst du mutiger sein und einen Schritt ins Feld gehen.',
+  s:{Y:[8.4,24.3],G:[4.4,-.4]},st:[{c:'Der Gegner schlägt von seiner Einstandseite auf.'},
+  {b:[[4.4,-.4],[9,23.7]],c:'Split-Step, wenn er trifft. Dann kurz eindrehen.'},
+  {b:[[9,23.7],[5.485,2]],z:[3.5,0,4,4.5],m:{G:[5,-.5]},c:'Return tief in die Mitte: das größte Ziel und kein Winkel für ihn.'},
+  {m:{Y:[5.8,24.5]},c:'Sofort zurück zur Mitte. Der Punkt ist jetzt neutral.'}]},
+ {id:'rueckhand',lv:2,cat:'Grundlinie',n:'Die Rückhand bearbeiten',w:'Rückhand, Rückhand, dann Ecke',
+  wann:'Wenn die Rückhand des Gegners spürbar schwächer ist. Das testest du in den ersten Spielen.',
+  why:'Wiederholter Druck auf die schwächere Seite bringt kurze oder hohe Bälle, die du zum Angriff nutzt.',
+  risk:'Nicht nur dorthin spielen, sonst stellt er sich darauf ein und läuft die Rückhand um.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Du hast gemerkt: Seine Rückhand ist unsicher.'},
+  {b:[[5.485,-.6],[7.2,23.9]],m:{Y:[6.4,24.2]},c:'Ball auf deine Vorhand.'},
+  {b:[[7.2,23.9],[8.6,1.4]],z:ZR,m:{G:[8.6,-.5]},c:'Lang auf seine Rückhand, von dir aus oben rechts.'},
+  {b:[[8.6,-.5],[5.6,16.4]],m:{Y:[5,16.8]},c:'Er antwortet kurz und ohne Druck. Rück ins Feld nach.'},
+  {b:[[5.6,16.4],[2,1.6]],z:[1.37,0,3.5,4.5],m:{G:[5,-.2]},c:'Jetzt in die offene Vorhand-Ecke.'}]},
+ {id:'ecke',lv:2,cat:'Grundlinie',n:'Ecke öffnen, offene Seite treffen',w:'Weit raus, dann leer',
+  wann:'Wenn du einen Ball mit gutem Stand auf deine Vorhand bekommst.',
+  why:'Der kurze Cross-Winkel zieht den Gegner neben den Platz. Die andere Hälfte ist dann leer.',
+  risk:'Der Winkelball braucht Topspin, sonst landet er im Seitenaus. Lieber etwas mehr ins Feld zielen.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Neutraler Ballwechsel, du bekommst einen guten Ball.'},
+  {b:[[5.485,-.6],[7.8,23.6]],m:{Y:[7,24]},c:'Ball auf deine Vorhand, du stehst gut.'},
+  {b:[[7.8,23.6],[1.7,4.4]],z:[1.37,2.8,2.4,2.7],m:{G:[.3,3.6]},c:'Kurz cross mit viel Topspin: Er muss weit neben den Platz.'},
+  {b:[[.3,3.6],[6.6,20]],m:{Y:[5.9,20.3]},c:'Seine Antwort kommt meist in die Mitte und kürzer.'},
+  {b:[[6.6,20],[8.6,1.6]],z:ZR,m:{G:[3,1.2]},c:'In die offene Ecke. Er kommt nicht mehr rechtzeitig zurück.'}]},
+ {id:'netz',lv:2,cat:'Netz',n:'Angriff longline, Volley in die offene Ecke',w:'Longline rein, Volley weg',
+  wann:'Bei einem kurzen Ball, der etwa auf Höhe der T-Linie oder davor aufspringt.',
+  why:'Longline gespielt, stehst du danach automatisch richtig am Netz. Der Passierball cross muss an dir vorbei, und die andere Ecke ist offen.',
+  risk:'Nach dem Angriffsball nicht stehen bleiben: Split-Step in dem Moment, in dem er trifft.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Grundlinienduell, du wartest auf einen kurzen Ball.'},
+  {b:[[5.485,-.6],[6.9,16.6]],m:{Y:[6.2,17]},c:'Kurzer Ball: Das ist deine Einladung zum Angriff.'},
+  {b:[[6.9,16.6],[8.7,1.2]],z:ZR,m:{G:[8.9,-.4]},c:'Angriffsball longline und tief, auf seine Rückhand.'},
+  {m:{Y:[6.9,14.6]},c:'Folge dem Ball ans Netz, leicht auf die Seite, auf die du gespielt hast. Split-Step, wenn er trifft.'},
+  {b:[[8.9,-.4],[6.2,14.3]],c:'Er versucht den Passierball cross.'},
+  {b:[[6.2,14.3],[2.8,8.6]],z:[1.37,5.485,4.115,6.4],m:{G:[7.2,.2]},c:'Volley in die offene Ecke. Platzierung schlägt Tempo.'}]},
+ {id:'serveplus',lv:2,cat:'Aufschlag',n:'Aufschlag nach außen, erster Ball in die Ecke',w:'Raus ziehen, Ecke treffen',
+  wann:'Bei eigenem Aufschlag, wenn der erste Aufschlag sicher kommt.',
+  why:'Der Rückschläger muss weit nach außen. Sein Return kommt meist in die Mitte, die andere Ecke ist offen.',
+  risk:'Sicherheit vor Tempo: Ein platzierter Aufschlag mit 70 % wirkt mehr als ein harter im Netz.',
+  s:{Y:[6.2,24.3],G:[2.4,-.3]},st:[{c:'Du schlägst von der Einstandseite auf.'},
+  {b:[[6.2,24],[1.7,6.1]],z:[1.37,5.485,1.6,2.2],m:{G:[.6,3.4]},c:'Aufschlag weit nach außen. Der Rückschläger muss aus dem Feld.'},
+  {b:[[.6,3.4],[5.9,22.9]],m:{Y:[5.2,23.3]},c:'Sein Return kommt meist in die Mitte.'},
+  {b:[[5.9,22.9],[8.6,1.6]],z:ZR,m:{G:[3.4,.8]},c:'Erster Ball in die offene Ecke. Der Punkt entsteht schon mit dem Aufschlag.'}]},
+ {id:'insideout',lv:2,cat:'Grundlinie',n:'Inside-out Vorhand',w:'Umlaufen, cross auf die Rückhand',
+  wann:'Wenn ein Ball auf deine Rückhandseite kommt, aber nicht zu weit nach außen, und du Zeit hast.',
+  why:'Du schlägst mit der stärkeren Vorhand und zielst auf seine schwächere Rückhand.',
+  risk:'Danach ist deine Vorhand-Ecke offen. Schnell zurück zur Mitte.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Ballwechsel, der Gegner spielt auf deine Rückhand.'},
+  {b:[[5.485,-.6],[3.4,23.4]],m:{Y:[2.6,23.8]},c:'Der Ball kommt auf deine Rückhandseite. Du läufst ihn um.'},
+  {b:[[3.4,23.4],[8.6,1.4]],z:ZR,m:{G:[8.7,-.4]},c:'Vorhand inside-out: cross auf seine Rückhand.'},
+  {m:{Y:[5,24.5]},c:'Schnell zurück. Deine Vorhand-Ecke war gerade offen.'}]},
+ {id:'dreturn',lv:2,cat:'Doppel',n:'Doppel: Return am Netzspieler vorbei',w:'Cross, flach, weg vom Netz',
+  wann:'Beim Return im Doppel, wenn ein Gegner am Netz steht.',
+  why:'Der Netzspieler wartet auf hohe oder mittige Returns. Flach cross bleibt der Ball beim Aufschläger, und dein Partner kann nach vorne.',
+  risk:'Ab und zu longline am Netzspieler vorbei, damit er nicht zu früh in die Mitte geht.',
+  s:{Y:[8,24.4],P:[3,18.2],G:[3.6,-.4],H:[7.6,8.6]},st:[{c:'Doppel: Der Gegner schlägt auf, sein Partner steht am Netz.'},
+  {b:[[3.6,-.4],[8.6,23.8]],c:'Aufschlag zu dir. Split-Step, dann kurz eindrehen.'},
+  {b:[[8.6,23.8],[2.4,2.6]],z:[1.37,0,3.6,5],d:[5.6,6,4,5.5],m:{G:[2.8,-.2]},c:'Return cross und flach, weit weg vom Netzspieler. Rot ist seine Reichweite.'},
+  {m:{P:[3.4,14.6],Y:[7.4,22.6]},c:'Ist der Return durch, rückt dein Partner nach vorne.'}]},
+ {id:'insidein',lv:3,cat:'Grundlinie',n:'Inside-in: der Überraschungsball',w:'Gleicher Stand, andere Richtung',
+  wann:'Wenn der Gegner deine Inside-out-Vorhand erwartet und schon Richtung Rückhand läuft.',
+  why:'Gleiche Ausholbewegung wie inside-out, aber longline in die offene Vorhand-Ecke.',
+  risk:'Longline geht über den höheren Teil des Netzes und ist kürzer. Nur mit gutem Stand spielen.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Gleiche Lage wie bei Inside-out.'},
+  {b:[[5.485,-.6],[3.4,23.4]],m:{Y:[2.6,23.8]},c:'Der Ball kommt auf deine Rückhandseite. Du läufst ihn um.'},
+  {m:{G:[7,-.5]},c:'Er ahnt die Inside-out-Vorhand und läuft schon Richtung Rückhand.'},
+  {b:[[3.4,23.4],[2,1.4]],z:ZL,c:'Du spielst longline in die offene Vorhand-Ecke.'},
+  {m:{G:[4.2,-.3],Y:[4.6,24.5]},c:'Er läuft ins Leere. Trotzdem zurück zur Mitte, falls er ihn noch erreicht.'}]},
+ {id:'stopp',lv:3,cat:'Variation',n:'Stopp nach tiefem Ball',w:'Erst tief, dann kurz',
+  wann:'Wenn der Gegner weit hinter der Grundlinie steht und du im Feld bist.',
+  why:'Der Weg nach vorne ist für ihn am längsten. Selbst wenn er hinkommt, kommt der Ball meist kurz zurück.',
+  risk:'Nie aus der Defensive stoppen, und die Ausholbewegung wie beim Slice tarnen.',
+  s:{Y:[5.6,24.3],G:[5.485,-.6]},st:[{c:'Du spielst aus guter Position.'},
+  {b:[[5.6,24],[5,1]],z:[1.37,0,8.23,3.5],m:{G:[5,-2.8]},c:'Tiefe Bälle drücken ihn weit hinter die Grundlinie.'},
+  {b:[[5,-2.8],[6.4,19.4]],m:{Y:[5.7,19.8]},c:'Seine Antwort ist kurz. Du stehst im Feld.'},
+  {b:[[6.4,19.4],[3.4,9.8]],z:[1.37,8.6,8.23,3.2],m:{G:[4,6.2]},c:'Stopp kurz hinters Netz, mit Unterschnitt. Er hat den weitesten Weg.'},
+  {m:{Y:[5.4,15.2]},c:'Rück nach vorne. Erreicht er den Ball, kommt er nur kurz zurück.'}]},
+ {id:'slice',lv:3,cat:'Variation',n:'Slice als Rhythmuswechsel',w:'Tief schneiden, dann angreifen',
+  wann:'Gegen Spieler, die gern im gleichen Topspin-Rhythmus spielen oder tiefe Bälle nicht mögen.',
+  why:'Der flache Slice springt tief ab. Der Gegner muss von unten nach oben spielen und kann kaum Druck machen.',
+  risk:'Nicht zu hoch und nicht zu kurz, sonst wird der Slice zum Angriffsball für ihn.',
+  s:{Y:[5.6,24.5],G:[5.485,-.6]},st:[{c:'Gleichmäßiger Topspin-Ballwechsel.'},
+  {b:[[5.485,-.6],[3.6,23.7]],m:{Y:[4.4,24.1]},c:'Ball auf deine Rückhand.'},
+  {b:[[3.6,23.7],[2.4,2.8]],z:[1.37,0,4.1,5],m:{G:[2.8,-.2]},c:'Flacher Slice cross. Der Ball springt tief ab.'},
+  {b:[[2.8,-.2],[6.6,18]],m:{Y:[5.9,18.4]},c:'Er muss von unten hochspielen. Die Antwort kommt oft kurz.'},
+  {b:[[6.6,18],[8.6,1.4]],z:ZR,m:{G:[4.6,0]},c:'Jetzt mit Topspin angreifen. Der Wechsel bringt ihn aus dem Rhythmus.'}]},
+ {id:'lob',lv:3,cat:'Defensive',n:'Lob gegen den Netzspieler',w:'Hoch über die Rückhandschulter',
+  wann:'Wenn der Gegner sehr dicht am Netz steht oder du in Not bist und kein Passierball geht.',
+  why:'Ein Ball über die Rückhandschulter ist für Rechtshänder am schwersten zu schmettern.',
+  risk:'Lieber zu hoch und zu lang als zu kurz. Ein kurzer Lob wird geschmettert.',
+  s:{Y:[5.4,24.4],G:[6.6,3]},st:[{c:'Der Gegner hat angegriffen und rückt ans Netz.'},
+  {b:[[6.6,3],[3,23.9]],m:{G:[5.8,9.6],Y:[3.8,24.2]},c:'Er steht dicht am Netz, für einen Passierball ist wenig Platz.'},
+  {b:[[3,23.9],[8.4,1.8]],z:ZR,c:'Hoher Lob über seine Rückhandschulter, von dir aus oben rechts.'},
+  {m:{G:[8.2,2.4],Y:[5.485,21.5]},c:'Er muss zurücklaufen und spielt meist nur hoch zurück. Du rückst nach.'}]},
+ {id:'dmitte',lv:3,cat:'Doppel',n:'Doppel: durch die Mitte',w:'Mitte stiftet Verwirrung',
+  wann:'Wenn beide Gegner hinten oder beide am Netz stehen.',
+  why:'In der Mitte ist das Netz niedriger, die Gegner zögern, wer den Ball nimmt, und ihre Antwort hat wenig Winkel.',
+  risk:'Absprechen, wer bei euch die Mitte nimmt, meist der Spieler, der den Ball mit der Vorhand nimmt.',
+  s:{Y:[7.8,24.2],P:[3.2,14.6],G:[2.8,-.4],H:[8.2,-.4]},st:[{c:'Doppel: Beide Gegner hinten, dein Partner am Netz.'},
+  {b:[[2.8,-.4],[8.4,23.8]],c:'Ball cross zu dir.'},
+  {b:[[8.4,23.8],[5.485,1.6]],z:[4.2,0,2.57,5],m:{G:[4.4,-.2],H:[6.6,-.2]},c:'Durch die Mitte: Beide laufen hin, keiner weiß, wer schlägt.'},
+  {b:[[4.4,-.2],[4.6,13.3]],m:{P:[4,13.4]},c:'Die Antwort kommt zentral und flach. Dein Partner geht dazwischen.'},
+  {b:[[4.6,13.3],[5.485,4.8]],z:[3.8,3,3.4,3.5],c:'Volley wieder in die Mitte, zwischen die beiden.'}]}
+];
+const LAB={Y:'D',G:'G',H:'G',P:'P'};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='tennischeck.v1';
+const blank=m=>({mode:m,done:{},fokus:[],favs:[],own:[],plan:{},bag:{},aff:0});
+let S=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.p||!S.p.thomas||!S.p.philip){S={cur:'thomas',p:{thomas:blank('training'),philip:blank('match')}};S.p.thomas.fokus=['vh-1','af-2'];S.p.philip.fokus=['bs-2']}
+for(const k of ['thomas','philip']){S.p[k].tk=S.p[k].tk||{};S.p[k].tlv=S.p[k].tlv||0;S.p[k].surf=S.p[k].surf||'sand'}
+const SURF={sand:'Sand wie in Paris: Der Ball springt höher und langsamer. Geduld, Länge und Topspin zahlen sich aus.',
+ hard:'Hartplatz wie in New York und Melbourne: schneller, gleichmäßiger Absprung. Aufschlag und erster Ball zählen mehr, und gut aufwärmen, der Belag ist härter für die Gelenke.',
+ grass:'Rasen wie in Wimbledon: Der Ball springt flach und schnell. Tief in die Knie gehen, Slice und Netzangriffe lohnen sich.'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>S.p[S.cur];
+const adult=()=>S.cur==='thomas';
+const warmList=()=>adult()?WARM_ADULT:WARM_KID;
+const affList=()=>adult()?AFF_ADULT:AFF_KID;
+const isMatch=()=>P().mode==='match';
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const dur=s=>s%60===0?(s/60)+' Min':s>60?String(s/60).replace('.',',')+' Min':s+' s';
+let cs='vh',T={id:null,left:0,h:null},A={on:false,h:null,n:0},rArm=null;
+
+function sections(){
+ const p=P(),d=p.done,w=warmList();
+ const a=[{k:'aufwaermen',n:'Aufwärmen',a:w.filter(x=>d['w:'+x.id]).length,b:w.length},
+  {k:'technik',n:'Technik',a:STROKES.filter(x=>d['s:'+x.id]).length,b:STROKES.length},
+  {k:'mental',n:'Mental',a:MIDS.filter(x=>d['m:'+x]).length,b:MIDS.length}];
+ if(isMatch())a.push({k:'spiel',n:'Matchplan',a:BAG.filter((x,i)=>p.bag[i]).length,b:BAG.length});
+ return a;
+}
+
+const G={};
+const fig=$('#court');
+function drawCourt(){
+ const W=fig.clientWidth,H=fig.clientHeight;if(!W||!H)return;
+ const cw=Math.min(W-16,(H-16)*23.77/10.97*1.0),ch=cw*10.97/23.77;
+ const L=(W-cw)/2,Tp=(H-ch)/2,sx=cw/23.77,sy=ch/10.97;
+ const X=m=>L+m*sx,Y=m=>Tp+m*sy;
+ const st='stroke="#fff" stroke-width="2" fill="none"';
+ const n=sections().length;
+ G.L=L;G.cw=cw;G.cy=Tp+ch/2;G.n=n;G.r=Math.max(9,Math.min(16,ch*.11));
+ let h=`<rect x="${L}" y="${Tp}" width="${cw}" height="${ch}" fill="rgba(0,0,0,.12)" ${st}/>`;
+ h+='<g class="gs">'+Array.from({length:6},(_,i)=>`<rect x="${L+i*2*cw/12}" y="${Tp}" width="${cw/12}" height="${ch}" fill="rgba(255,255,255,.08)"/>`).join('')+'</g>';
+ h+=`<line x1="${L}" y1="${Y(1.37)}" x2="${X(23.77)}" y2="${Y(1.37)}" ${st}/><line x1="${L}" y1="${Y(9.6)}" x2="${X(23.77)}" y2="${Y(9.6)}" ${st}/>`;
+ h+=`<line x1="${X(5.485)}" y1="${Y(1.37)}" x2="${X(5.485)}" y2="${Y(9.6)}" ${st}/><line x1="${X(18.285)}" y1="${Y(1.37)}" x2="${X(18.285)}" y2="${Y(9.6)}" ${st}/>`;
+ h+=`<line x1="${X(5.485)}" y1="${Y(5.485)}" x2="${X(18.285)}" y2="${Y(5.485)}" ${st}/>`;
+ h+=`<line x1="${L}" y1="${Y(5.485)}" x2="${L+6}" y2="${Y(5.485)}" ${st}/><line x1="${X(23.77)-6}" y1="${Y(5.485)}" x2="${X(23.77)}" y2="${Y(5.485)}" ${st}/>`;
+ h+=`<line x1="${X(11.885)}" y1="${Tp-8}" x2="${X(11.885)}" y2="${Tp+ch+8}" stroke="#fff" stroke-width="4"/><line x1="${X(11.885)}" y1="${Tp-8}" x2="${X(11.885)}" y2="${Tp+ch+8}" stroke="rgba(0,0,0,.35)" stroke-width="1" stroke-dasharray="2 3"/>`;
+ for(let i=0;i<n;i++){const x=L+(i+.5)/n*cw;h+=`<circle id="m${i}" cx="${x}" cy="${G.cy}" r="${G.r*.55}" fill="rgba(0,0,0,.25)" stroke="#fff" stroke-width="2"/>`}
+ const r=G.r;
+ h+=`<g id="ball"><ellipse cx="3" cy="${r*.9}" rx="${r*.9}" ry="${r*.3}" fill="rgba(0,0,0,.25)"/><circle r="${r}" fill="#d8f23a"/><path d="M${-r*.6} ${-r*.75} Q${-r*.15} 0 ${-r*.6} ${r*.75}" fill="none" stroke="#fff" stroke-width="2"/><path d="M${r*.6} ${-r*.75} Q${r*.15} 0 ${r*.6} ${r*.75}" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+ fig.innerHTML=h;placeBall();
+}
+function placeBall(){
+ const a=sections();const b=$('#ball');if(!b)return;
+ if(a.length!==G.n){drawCourt();return}
+ const p=a.reduce((t,x)=>t+x.a/x.b,0)/a.length;
+ b.style.transform=`translate(${G.L+G.r+p*(G.cw-2*G.r)}px,${G.cy}px)`;
+ a.forEach((x,i)=>{const m=$('#m'+i);if(m)m.setAttribute('fill',x.a===x.b?'#d8f23a':'rgba(0,0,0,.25)')});
+}
+const ro=new ResizeObserver(drawCourt);ro.observe(fig);
+
+function renderHead(){
+ document.querySelectorAll('[data-act=prof]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.cur));
+ document.querySelectorAll('[data-act=mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P().mode));
+ document.documentElement.dataset.surface=P().surf;
+ document.querySelectorAll('[data-act=surf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===P().surf));
+ $('#surfTip').textContent=SURF[P().surf];
+ const a=sections();
+ const s=$('#stations');s.style.gridTemplateColumns=`repeat(${a.length},minmax(0,1fr))`;
+ s.innerHTML=a.map(x=>`<a class="st ${x.a===x.b?'done':''}" href="#${x.k}"><b>${x.n}</b><span>${x.a} von ${x.b}</span><div class="meter"><i style="width:${x.a/x.b*100}%"></i></div></a>`).join('');
+ placeBall();
+ const p=P();
+ const chips=p.fokus.map(id=>{if(id.startsWith('tk:')){const t=TACT.find(z=>z.id===id.slice(3));return t?`<button class="fchip" data-act="star" data-id="${id}" title="Aus dem Fokus nehmen"><b>Spielzug:</b>${t.n}</button>`:''}const [sid,i]=id.split('-');const st=STROKES.find(z=>z.id===sid);if(!st||!st.pts[i])return '';return `<button class="fchip" data-act="star" data-id="${id}" title="Aus dem Fokus nehmen"><b>${st.n}:</b>${st.pts[i][1]}</button>`}).join('');
+ const w=isMatch()&&p.plan.wort?`<span class="fchip fword"><b style="color:inherit">Fokus-Wort:</b>${esc(p.plan.wort)}</span>`:'';
+ $('#fokus').innerHTML=w+chips;
+ $('#fokusHint').textContent=p.fokus.length?'Tippe auf einen Punkt, um ihn aus dem Fokus zu nehmen.':'Noch kein Fokus. Wähle in Technik oder Taktik mit dem Stern bis zu drei Punkte.';
+ $('#tCount').textContent=TACT.filter(t=>p.tk[t.id]).length+' von '+TACT.length+' sitzen';
+ $('#tabSpiel').classList.toggle('hide',!isMatch());
+ $('#spiel').classList.toggle('hide',!isMatch());
+ $('#wCount').textContent=a[0].a+' von '+a[0].b;
+ $('#sCount').textContent=a[1].a+' von '+a[1].b;
+ $('#mCount').textContent=a[2].a+' von '+a[2].b;
+ if(a[3])$('#bCount').textContent=a[3].a+' von '+a[3].b+' gepackt';
+}
+
+function renderWarm(){
+ const w=warmList(),d=P().done,tot=w.reduce((t,x)=>t+x.s,0);
+ $('#wLead').textContent=`Etwa ${Math.round(tot/60)} Minuten${adult()?', abgestimmt auf Ü50':''}. Start zählt die Zeit herunter und setzt am Ende den Haken.`;
+ $('#warm').innerHTML=w.map(x=>{const on=!!d['w:'+x.id],run=T.id===x.id;return `<article class="ex ${on?'on':''}"><button class="chk" data-act="wdone" data-id="${x.id}" aria-pressed="${on}" aria-label="${x.t} erledigt">${CHECK}</button><div><h3>${x.t}<span class="dur">${dur(x.s)}</span></h3><p>${x.d}</p>${x.tip?`<p class="tip">${x.tip}</p>`:''}</div><button class="tbtn ${run?'run':''}" data-act="wtimer" data-id="${x.id}" id="t-${x.id}" aria-label="Timer ${x.t}">${run?fmt(T.left):'Start'}</button></article>`}).join('');
+ $('#wHint').innerHTML=adult()?HINT_ADULT:HINT_KID;
+}
+
+function renderStrokes(){
+ const p=P(),d=p.done,s=STROKES.find(z=>z.id===cs);
+ $('#chips').innerHTML=STROKES.map(z=>`<button class="chip ${z.id===cs?'sel':''} ${d['s:'+z.id]?'ok':''}" data-act="stroke" data-id="${z.id}">${z.n}</button>`).join('');
+ const on=!!d['s:'+s.id],ix=STROKES.indexOf(s);
+ $('#spanel').innerHTML=`<div class="sp"><ol class="pts">${s.pts.map((q,i)=>{const id=s.id+'-'+i,f=p.fokus.includes(id);return `<li><span class="ph">${q[0]}</span><span>${q[1]}</span><button class="star" data-act="star" data-id="${id}" aria-pressed="${f}" aria-label="Als Fokus markieren">${STAR}</button></li>`}).join('')}</ol>
+ <div class="side"><div class="word"><small>Merkwort ${s.n}</small><b>${s.w}</b></div><div class="fix"><span class="k">Typischer Fehler</span><p>${s.f[0]}</p><p><span class="k">Korrektur:</span> ${s.f[1]}</p></div>
+ <div class="btnrow"><button class="btn pri" data-act="sdone" data-id="${s.id}" aria-pressed="${on}">${on?'Durchgegangen ✓':'Durchgegangen'}</button>${ix<STROKES.length-1?`<button class="btn" data-act="stroke" data-id="${STROKES[ix+1].id}">Weiter: ${STROKES[ix+1].n}</button>`:''}</div><p class="msg" id="smsg"></p></div></div>`;
+}
+
+function renderMental(){
+ const p=P(),L=affList(),i=((p.aff%L.length)+L.length)%L.length,q=L[i];
+ $('#affSub').textContent=`Affirmation ${i+1} von ${L.length}`;
+ $('#affQ').textContent=q;
+ const fav=p.favs.includes(q);$('#affFav').textContent=fav?'Gemerkt ✓':'Merken';$('#affFav').setAttribute('aria-pressed',fav);
+ const mine=[...p.favs.map((t,k)=>({t,k,src:'fav'})),...p.own.map((t,k)=>({t,k,src:'own'}))];
+ $('#mine').innerHTML=mine.length?mine.map(m=>`<li><span>${esc(m.t)}</span><button class="x" data-act="mdel" data-src="${m.src}" data-k="${m.k}" aria-label="Entfernen">×</button></li>`).join(''):'<li style="background:none;padding-left:0">Gemerkte und eigene Sätze erscheinen hier.</li>';
+ $('#merk').innerHTML=MERK.map((t,k)=>`<div class="mk"><span>${t}</span><button class="star" data-act="merkfav" data-k="${k}" aria-pressed="${p.favs.includes(t)}" aria-label="Merken">${STAR}</button></div>`).join('');
+ $('#visTxt').textContent=adult()?VIS_ADULT:VIS_KID;
+ document.querySelectorAll('[data-md]').forEach(b=>{const on=!!p.done['m:'+b.dataset.id];b.setAttribute('aria-pressed',on);b.textContent=(b.dataset.id==='aff'?'Gelesen':'Erledigt')+(on?' ✓':'')});
+}
+
+function renderMatch(){
+ const p=P();
+ $('#plan').innerHTML='<h3>Mein Matchplan</h3>'+PLAN.map(f=>`<label class="fld" for="pl-${f[0]}"><span>${f[1]}</span><input id="pl-${f[0]}" data-plan="${f[0]}" maxlength="80" placeholder="${f[2]}" value="${esc(p.plan[f[0]]||'')}"></label>`).join('');
+ renderBag();
+}
+function renderBag(){const p=P();$('#bag').innerHTML=BAG.map((t,i)=>`<button class="bi ${p.bag[i]?'on':''}" data-act="bag" data-k="${i}" aria-pressed="${!!p.bag[i]}"><span class="chk" aria-hidden="true" ${p.bag[i]?'style="background:var(--clay);border-color:var(--clay);color:#fff"':''}>${CHECK.replace('<svg','<svg style="opacity:'+(p.bag[i]?1:0)+'"')}</span>${t}</button>`).join('')}
+
+let ct='cross',tsIdx=0,tAuto=null;
+const u=v=>+(v*10).toFixed(1);
+function tList(){const p=P();return TACT.filter(t=>!p.tlv||t.lv===p.tlv)}
+function renderTact(){
+ const p=P(),L=tList();stopAuto();
+ if(!L.some(t=>t.id===ct))ct=L[0].id;
+ $('#tlv').innerHTML=LV.map((n,i)=>`<button class="chip ${p.tlv===i?'sel':''}" data-act="tlv" data-k="${i}">${i?`<span class="dot l${i}"></span>`:''}${n}</button>`).join('');
+ $('#tlist').innerHTML=L.map(t=>`<button class="chip ${t.id===ct?'sel':''} ${p.tk[t.id]?'ok':''}" data-act="tsel" data-id="${t.id}"><span class="dot l${t.lv}"></span>${t.n}</button>`).join('');
+ const t=TACT.find(z=>z.id===ct);
+ $('#tpanel').innerHTML=`<div class="tp"><div class="tc"><svg id="tsvg" viewBox="-22 -32 153.7 301.7" role="img" aria-label="Spielzug ${t.n} auf dem Platz">${courtSvg(t)}</svg>
+ <div class="tcap" id="tcap" aria-live="polite"></div>
+ <div class="tctl"><button data-act="tprev" id="tprev" aria-label="Schritt zurück">Zurück</button><button class="pri" data-act="tplay" id="tplay">Abspielen</button><button data-act="tnext" id="tnext">Weiter</button><span class="tstep" id="tstep"></span></div></div>
+ <div><h3 style="font-size:30px">${t.n}</h3><div class="badges"><span class="bdg l${t.lv}">${LV[t.lv]}</span><span class="bdg">${t.cat}</span></div>
+ <div class="word"><small>Kurzformel</small><b>${t.w}</b></div>
+ <dl class="tdl"><dt>Wann</dt><dd>${t.wann}</dd><dt>Warum es funktioniert</dt><dd>${t.why}</dd><dt>Achte darauf</dt><dd>${t.risk}</dd></dl>
+ <div class="btnrow"><button class="btn" data-act="star" data-id="tk:${t.id}" id="tfok"></button><button class="btn pri" data-act="tsitzt" id="tsitzt"></button></div><p class="msg" id="tmsg"></p></div></div>`;
+ tBtns();tGo(0,false,true);
+}
+function tBtns(){
+ const p=P(),f=p.fokus.includes('tk:'+ct),s=!!p.tk[ct],a=$('#tfok'),b=$('#tsitzt');if(!a)return;
+ a.setAttribute('aria-pressed',f);a.textContent=f?'Im Fokus heute ✓':'Als Fokus für heute';
+ b.setAttribute('aria-pressed',s);b.textContent=s?'Sitzt ✓':'Sitzt';
+}
+function courtSvg(t){
+ const W='stroke="#fff" stroke-width="1.2" fill="none"';
+ let h=`<rect x="-22" y="-32" width="153.7" height="301.7" fill="var(--courtframe)"/><rect x="-12" y="-22" width="133.7" height="281.7" rx="4" fill="var(--courtout)"/><rect x="0" y="0" width="109.7" height="237.7" fill="var(--court)" ${W}/>`;
+ h+='<g class="gs">'+Array.from({length:6},(_,i)=>`<rect x="-12" y="${-22+i*2*23.475}" width="133.7" height="23.475" fill="rgba(255,255,255,.08)"/>`).join('')+'</g>'+`<rect x="0" y="0" width="109.7" height="237.7" ${W}/>`;
+ h+=`<line x1="13.7" y1="0" x2="13.7" y2="237.7" ${W}/><line x1="96" y1="0" x2="96" y2="237.7" ${W}/>`;
+ h+=`<line x1="13.7" y1="54.85" x2="96" y2="54.85" ${W}/><line x1="13.7" y1="182.85" x2="96" y2="182.85" ${W}/><line x1="54.85" y1="54.85" x2="54.85" y2="182.85" ${W}/>`;
+ h+=`<line x1="54.85" y1="0" x2="54.85" y2="3" ${W}/><line x1="54.85" y1="234.7" x2="54.85" y2="237.7" ${W}/>`;
+ t.st.forEach((s,i)=>{
+  if(s.k)h+=`<polygon id="tc${i}" class="tcone" points="${s.k.map(q=>u(q[0])+','+u(q[1])).join(' ')}"/>`;
+  if(s.z)h+=`<rect id="tz${i}" class="tzone" x="${u(s.z[0])}" y="${u(s.z[1])}" width="${u(s.z[2])}" height="${u(s.z[3])}"/>`;
+  if(s.d)h+=`<rect id="td${i}" class="tdz" x="${u(s.d[0])}" y="${u(s.d[1])}" width="${u(s.d[2])}" height="${u(s.d[3])}"/>`;
+ });
+ h+=`<line x1="-9" y1="118.85" x2="118.7" y2="118.85" stroke="#1d1d1d" stroke-width="3.2"/><line x1="-9" y1="118.85" x2="118.7" y2="118.85" stroke="#fff" stroke-width="1" stroke-dasharray="1.5 1.5"/><circle cx="-9" cy="118.85" r="2" fill="#1d1d1d"/><circle cx="118.7" cy="118.85" r="2" fill="#1d1d1d"/>`;
+ t.st.forEach((s,i)=>{if(s.b)h+=`<line id="tp${i}" class="tpath" x1="${u(s.b[0][0])}" y1="${u(s.b[0][1])}" x2="${u(s.b[1][0])}" y2="${u(s.b[1][1])}"/>`});
+ const fill={Y:['#d8f23a','#14261c'],G:['#e0412b','#fff'],H:['#e0412b','#fff'],P:['#ffffff','#14261c']};
+ h+=Object.keys(t.s).map(k=>`<g class="pl" id="pl${k}"><circle r="6.8" fill="${fill[k][0]}" stroke="#14261c" stroke-width=".8"/><text y="2.9" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="8.5" fill="${fill[k][1]}">${LAB[k]}</text></g>`).join('');
+ h+=`<g id="tball"><circle r="2.4" fill="#d8f23a" stroke="#14261c" stroke-width=".6"/></g>`;
+ return h;
+}
+function tGo(k,anim,still){
+ const t=TACT.find(z=>z.id===ct),n=t.st.length-1,svg=$('#tsvg');if(!svg)return;
+ tsIdx=k;
+ if(still)svg.classList.add('still');
+ for(let i=1;i<=n;i++){
+  const pth=$('#tp'+i);if(pth)pth.style.opacity=i<k?.35:i===k?1:0;
+  for(const pre of ['tz','td','tc']){const e=$('#'+pre+i);if(e)e.style.display=i===k?'':'none'}
+ }
+ const pos={...t.s};for(let i=1;i<=k;i++)if(t.st[i].m)Object.assign(pos,t.st[i].m);
+ for(const key in pos){const g=$('#pl'+key);if(g)g.style.transform=`translate(${u(pos[key][0])}px,${u(pos[key][1])}px)`}
+ const ball=$('#tball');let j=-1;for(let i=k;i>=1;i--)if(t.st[i].b){j=i;break}
+ if(j<0)ball.style.display='none';
+ else{
+  ball.style.display='';const b=t.st[j].b,to=`translate(${u(b[1][0])}px,${u(b[1][1])}px)`;
+  if(j===k&&anim){ball.style.transition='none';ball.style.transform=`translate(${u(b[0][0])}px,${u(b[0][1])}px)`;ball.getBoundingClientRect();ball.style.transition='';ball.style.transform=to}
+  else ball.style.transform=to;
+ }
+ if(still){svg.getBoundingClientRect();svg.classList.remove('still')}
+ $('#tcap').textContent=t.st[k].c;
+ $('#tstep').textContent=k===0?'Ausgangslage':`Schritt ${k} von ${n}`;
+ $('#tprev').disabled=k===0;$('#tnext').disabled=k===n;
+}
+function stopAuto(){clearInterval(tAuto);tAuto=null;const b=$('#tplay');if(b)b.textContent='Abspielen'}
+function playAuto(){
+ if(tAuto){stopAuto();return}
+ const n=TACT.find(z=>z.id===ct).st.length-1;
+ if(tsIdx>=n)tGo(0,false,true);
+ $('#tplay').textContent='Pause';
+ setTimeout(()=>{if(tsIdx<n)tGo(tsIdx+1,true)},tsIdx===0?250:0);
+ tAuto=setInterval(()=>{if(tsIdx>=n){stopAuto();return}tGo(tsIdx+1,true)},2200);
+}
+
+function renderAll(){renderWarm();renderStrokes();renderTact();renderMental();renderMatch();renderHead()}
+
+function stopTimer(){clearInterval(T.h);T={id:null,left:0,h:null}}
+function startTimer(id){
+ if(T.id===id){stopTimer();renderWarm();return}
+ stopTimer();const x=warmList().find(e=>e.id===id);if(!x)return;
+ T={id,left:x.s,h:setInterval(()=>{T.left--;const b=document.getElementById('t-'+id);if(b)b.textContent=fmt(Math.max(0,T.left));if(T.left<=0){P().done['w:'+id]=true;stopTimer();save();renderWarm();renderHead()}},1000)};
+ renderWarm();
+}
+const pb=$('#pball'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stopB(){clearTimeout(A.h);A={on:false,h:null,n:0};pb.classList.remove('big');$('#atxt').textContent='Eine Minute';$('#bBtn').textContent='Atemübung starten'}
+function stepB(inh){
+ if(!A.on)return;
+ pb.querySelector('svg').style.transitionDuration=reduce?'0s':(inh?4:6)+'s';
+ pb.classList.toggle('big',inh);
+ $('#atxt').textContent=(inh?'Einatmen':'Ausatmen')+` · Runde ${A.n+1} von 6`;
+ A.h=setTimeout(()=>{if(!inh){A.n++;if(A.n>=6){stopB();P().done['m:atem']=true;save();renderMental();renderHead();return}}stepB(!inh)},(inh?4:6)*1000);
+}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;
+ const act=b.dataset.act,id=b.dataset.id,p=P();
+ if(act==='prof'){if(S.cur!==b.dataset.v){S.cur=b.dataset.v;stopTimer();stopB();save();renderAll()}}
+ else if(act==='surf'){p.surf=b.dataset.v;save();renderHead()}
+ else if(act==='mode'){p.mode=b.dataset.v;save();drawCourt();renderAll()}
+ else if(act==='reset'){
+  if(!rArm){b.textContent='Sicher? Nochmal tippen';b.classList.add('arm');rArm=setTimeout(()=>{rArm=null;b.textContent='Neuer Durchgang';b.classList.remove('arm')},3000)}
+  else{clearTimeout(rArm);rArm=null;b.textContent='Neuer Durchgang';b.classList.remove('arm');p.done={};p.bag={};stopTimer();stopB();save();renderAll()}
+ }
+ else if(act==='wdone'){p.done['w:'+id]=!p.done['w:'+id];if(T.id===id)stopTimer();save();renderWarm();renderHead()}
+ else if(act==='wtimer')startTimer(id);
+ else if(act==='stroke'){cs=id;renderStrokes();if(b.classList.contains('btn'))$('#chips').scrollIntoView({block:'start'})}
+ else if(act==='sdone'){p.done['s:'+id]=!p.done['s:'+id];save();renderStrokes();renderHead()}
+ else if(act==='star'){
+  const k=p.fokus.indexOf(id);
+  if(k>=0)p.fokus.splice(k,1);
+  else if(p.fokus.length>=3){for(const s of ['#smsg','#tmsg']){const m=$(s);if(m)m.textContent='Höchstens drei Fokuspunkte. Nimm erst einen heraus.'}return}
+  else p.fokus.push(id);
+  save();renderStrokes();tBtns();renderHead();
+ }
+ else if(act==='tlv'){p.tlv=+b.dataset.k;save();renderTact()}
+ else if(act==='tsel'){ct=id;renderTact();$('#tlist').scrollIntoView({block:'start'})}
+ else if(act==='tprev'){stopAuto();if(tsIdx>0)tGo(tsIdx-1,false)}
+ else if(act==='tnext'){stopAuto();const n=TACT.find(z=>z.id===ct).st.length-1;if(tsIdx<n)tGo(tsIdx+1,true)}
+ else if(act==='tplay')playAuto();
+ else if(act==='tsitzt'){p.tk[ct]=!p.tk[ct];save();tBtns();$('#tlist').querySelector(`[data-id="${ct}"]`).classList.toggle('ok',!!p.tk[ct]);renderHead()}
+ else if(act==='affnext'){p.aff++;save();renderMental()}
+ else if(act==='affrand'){const n=affList().length;let r=p.aff;while(n>1&&r%n===p.aff%n)r=Math.floor(Math.random()*n);p.aff=r;save();renderMental()}
+ else if(act==='afffav'||act==='merkfav'){
+  const L=affList(),t=act==='merkfav'?MERK[+b.dataset.k]:L[((p.aff%L.length)+L.length)%L.length];
+  const k=p.favs.indexOf(t);if(k>=0)p.favs.splice(k,1);else p.favs.push(t);save();renderMental();
+ }
+ else if(act==='mdel'){(b.dataset.src==='fav'?p.favs:p.own).splice(+b.dataset.k,1);save();renderMental()}
+ else if(act==='mdone'){p.done['m:'+id]=!p.done['m:'+id];save();renderMental();renderHead()}
+ else if(act==='breathe'){if(A.on)stopB();else{A={on:true,h:null,n:0};$('#bBtn').textContent='Stoppen';stepB(true)}}
+ else if(act==='bag'){const k=b.dataset.k;p.bag[k]=!p.bag[k];save();renderBag();renderHead()}
+});
+$('#addf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ownIn').value.trim();if(!v)return;P().own.push(v);$('#ownIn').value='';save();renderMental()});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.plan;if(!k)return;P().plan[k]=e.target.value;save();renderHead()});
+
+renderAll();
+const tc={sand:'#b4461f',hard:'#1f5fae',grass:'#2e6b2b'};
+const syncTheme=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=tc[P().surf]||tc.sand};
+syncTheme();document.addEventListener('click',()=>setTimeout(syncTheme,0));
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
