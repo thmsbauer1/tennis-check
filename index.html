@@ -76,6 +76,17 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}
 .tabs a{flex:none;display:flex;align-items:center;min-height:52px;padding:0 14px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
 .tabs a:hover{border-color:var(--clay)}
+.tabs{padding-top:env(safe-area-inset-top,0px)}
+.tabs a.on{border-color:var(--clay);color:var(--clay)}
+html{scroll-padding-top:calc(64px + env(safe-area-inset-top,0px))}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--clay);z-index:6}
+@media(max-width:700px){
+.tabs{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:7;border-bottom:0;border-top:1px solid var(--line);padding:0 2px env(safe-area-inset-bottom,0px);gap:0;overflow:visible;box-shadow:0 -6px 18px rgba(0,0,0,.1)}
+.tabs a{flex:1 1 0;justify-content:center;text-align:center;min-height:58px;padding:0 2px;font-size:14px;border-bottom:0;border-top:3px solid transparent}
+.tabs a.on{border-top-color:var(--clay)}
+body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+html{scroll-padding-top:calc(12px + env(safe-area-inset-top,0px))}
+}
 .sh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:6px}
 .count{font-family:"Barlow Condensed";font-size:24px;font-weight:700;color:var(--clay);white-space:nowrap}
 .lead{color:var(--mute);margin:0 0 18px;max-width:68ch}
@@ -818,6 +829,8 @@ $('#addf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ownIn').
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.plan;if(!k)return;P().plan[k]=e.target.value;save();renderHead()});
 
 renderAll();
+const navIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.id;document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+id))}},{rootMargin:'-35% 0px -60% 0px'});
+document.querySelectorAll('main section').forEach(x=>navIO.observe(x));
 const tc={sand:'#b4461f',hard:'#1f5fae',grass:'#2e6b2b',carpet:'#8e2e3b'};
 const syncTheme=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=tc[P().surf]||tc.sand};
 syncTheme();document.addEventListener('click',()=>setTimeout(syncTheme,0));
