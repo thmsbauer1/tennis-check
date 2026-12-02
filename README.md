@@ -9,7 +9,7 @@ Läuft unter `https://thmsbauer1.github.io/tennis-check/` und lässt sich auf de
 - **Training oder Spiel & Turnier:** Im Spielmodus kommt der Matchplan dazu (Stärke, Plan A/B, Fokus-Wort, Ablauf am Spieltag, Taktik-Grundregeln, Tasche packen).
 - **Belag:** Sand, Hartplatz, Rasen oder Teppich (Halle) färbt die App um, mit kurzem Spieltipp je Belag.
 - **Aufwärmen:** Ü50-Programm (ca. 17 Min., Waden, Achillessehne, Schulter) und spielerisches Kinderprogramm (ca. 10 Min.), jede Übung mit Timer.
-- **Technik:** acht Schläge Phase für Phase, Merkwort, typischer Fehler mit Korrektur. Bis zu drei Punkte als „Fokus heute“.
+- **Technik:** acht Schläge Phase für Phase (Rückhand je Profil einhändig oder beidhändig), Merkwort, typischer Fehler mit Korrektur. Bis zu drei Punkte als „Fokus heute“.
 - **Taktik & Spielzüge:** 15 animierte Spielzüge auf dem Platz, Basis bis Fortgeschritten, inkl. Doppel. Markieren, was sitzt.
 - **Mental:** Affirmationen (Erwachsene/Kinder), eigene Sätze, Atemübung 4-6, Kino im Kopf, Routine zwischen den Punkten, Merksätze.
 

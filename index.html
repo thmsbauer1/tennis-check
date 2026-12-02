@@ -264,6 +264,7 @@ footer{padding:22px max(5vw,16px) 36px;color:var(--mute);font-size:14px;border-t
   <div class="wrap">
    <div class="sh"><h2>Technik</h2><span class="count" id="sCount"></span></div>
    <p class="lead">Jeden Schlag kurz im Kopf durchgehen. Mit dem Stern wählst du bis zu drei Punkte, die du heute bewusst umsetzen willst. Weniger ist mehr.</p>
+   <div class="chips" id="rhsel" style="margin-bottom:10px"></div>
    <div class="chips" id="chips"></div>
    <div id="spanel"></div>
   </div>
@@ -401,6 +402,7 @@ const STROKES=[
  {id:'bs',n:'Grundstellung & Split-Step',w:'Hüpf – lande – los',pts:[['Bereit','Füße etwas mehr als schulterbreit, Knie leicht gebeugt, Gewicht auf den Fußballen.'],['Bereit','Schläger vor dem Körper, Schlägerkopf etwa auf Brusthöhe, freie Hand am Schlägerhals.'],['Timing','Split-Step genau dann, wenn der Gegner den Ball trifft: kleiner Hüpfer, Landung auf beiden Ballen.'],['Start','Der erste Schritt ist eine Drehung zum Ball, kein Rückwärtslaufen.'],['Danach','Nach jedem Schlag zurück zur Mitte, nicht stehen bleiben und zuschauen.']],f:['Steht beim Treffpunkt des Gegners still auf den Fersen.','Split-Step innerlich mitsprechen: „Hopp“ in dem Moment, in dem der Gegner trifft.']},
  {id:'vh',n:'Vorhand',w:'Drehen – fallen – durch',pts:[['Griff','Eastern- oder Semi-Western-Griff, Hand locker: auf einer Skala bis 10 etwa 3–4.'],['Ausholen','Früh eindrehen: Schultern drehen, die freie Hand zeigt auf den ankommenden Ball.'],['Stand','Halboffen oder offen, Gewicht auf das äußere Bein laden.'],['Schwung','Der Schlägerkopf fällt unter den Ball und schwingt von tief nach hoch. Das gibt Topspin.'],['Treffpunkt','Vor dem Körper und seitlich, etwa auf Hüfthöhe. Der Kopf bleibt am Treffpunkt ruhig.'],['Ausschwung','Hüfte und Schultern drehen zum Netz, der Schläger endet über der anderen Schulter.']],f:['Ball zu spät getroffen, er geht ins Netz oder seitlich weg.','Früher eindrehen und den Treffpunkt bewusst weiter vorne suchen.']},
  {id:'rh',n:'Rückhand beidhändig',w:'Drehen – Schritt – hoch raus',pts:[['Griff','Untere Hand Kontinentalgriff, obere Hand Eastern-Vorhandgriff. Die obere Hand führt.'],['Ausholen','Früh mit beiden Händen eindrehen, die Schulter zeigt zum Ball, der Rücken leicht zum Netz.'],['Stand','Seitstellung oder halboffen, Schritt mit dem vorderen Bein Richtung Ball.'],['Schwung','Von tief nach hoch, wie eine Vorhand mit der oberen Hand.'],['Treffpunkt','Vor dem vorderen Bein, die Arme dabei fast gestreckt.'],['Ausschwung','Hoch über die Schlagarm-Schulter, beide Hände bleiben am Griff.']],f:['Der Ball wird nur mit den Armen geschoben.','Mehr Schulterdrehung beim Ausholen und die Rückdrehung als Antrieb nutzen.']},
+ {id:'rh1',n:'Rückhand einhändig',w:'Drehen – vorne treffen – Flügel auf',pts:[['Griff','Eastern-Rückhandgriff: Der Knöchel des Zeigefingers liegt oben auf dem Griff. Beim Ausholen hält die freie Hand den Schläger am Hals.'],['Ausholen','Früh und weit eindrehen, mit der freien Hand am Schlägerhals. Die Schulter zeigt zum Ball, das Kinn ist nah an der Schulter.'],['Stand','Seitstellung, Schritt mit dem vorderen Bein Richtung Ball.'],['Schwung','Der Schlägerkopf fällt unter den Ball und schwingt mit gestrecktem Arm von tief nach hoch.'],['Treffpunkt','Deutlich vor dem vorderen Bein, weiter vorne als bei der beidhändigen Rückhand. Der Arm ist beim Treffen gestreckt.'],['Balance','Die freie Hand geht beim Treffen nach hinten, die Arme gehen auseinander wie Flügel. Die Brust bleibt seitlich, nicht zu früh aufdrehen.'],['Ausschwung','Hoch und nach vorn, der Arm zeigt am Ende nach oben.']],f:['Ball zu spät oder zu nah am Körper getroffen. Das kostet Kontrolle und belastet den Ellenbogen.','Früher eindrehen, die freie Hand führt den Schläger zurück, und den Ball bewusst vor dem vorderen Bein treffen.']},
  {id:'sl',n:'Rückhand-Slice',w:'Hoch – schneiden – lang',pts:[['Griff','Kontinentalgriff.'],['Ausholen','Schläger hoch hinter die Schulter, Schlägerfläche leicht geöffnet.'],['Schwung','Von hoch nach tief und nach vorn durch den Ball, nicht nach unten hacken.'],['Treffpunkt','Vor dem vorderen Bein, die Schulter bleibt seitlich geschlossen.'],['Balance','Die freie Hand geht beim Treffen nach hinten, wie ausgebreitete Flügel.'],['Ausschwung','Lang in Zielrichtung durchschwingen, der Schläger endet etwa auf Schulterhöhe.']],f:['Der Slice fliegt zu hoch und zu kurz.','Schlägerfläche weniger öffnen und länger Richtung Ziel durchschwingen.']},
  {id:'af',n:'Aufschlag',w:'Werfen – laden – strecken',pts:[['Griff','Kontinentalgriff, der „Hammergriff“.'],['Stand','Seitlich, vorderer Fuß etwa 45° zur Grundlinie, Gewicht zuerst hinten.'],['Ballwurf','Mit gestrecktem Arm ruhig nach oben, leicht vor den Körper und zur Schlagarmseite. Einen schlechten Wurf fangen.'],['Laden','Trophäenposition: Knie gebeugt, Wurfarm zeigt nach oben, Schläger hinter dem Kopf.'],['Treffen','Aus den Beinen nach oben strecken, Ball am höchsten Punkt treffen, der Unterarm dreht ein.'],['Rhythmus','Locker und gleichmäßig statt hart. Ein sicherer erster Aufschlag ist mehr wert als ein schneller.']],f:['Der Ballwurf wackelt, der Aufschlag wird hektisch.','Vor jedem Aufschlag dasselbe Ritual, dann langsam und hoch werfen.']},
  {id:'re',n:'Return',w:'Split – kurz – fest',pts:[['Position','Etwa an der Grundlinie, so dass du beide Seiten erreichst. Bei starkem Aufschlag einen Schritt zurück.'],['Timing','Split-Step, wenn der Aufschläger den Ball trifft.'],['Ausholen','Kurz: Die Schulterdrehung reicht, kein großer Rückschwung.'],['Treffen','Fest und vor dem Körper, das Tempo des Aufschlags mitnehmen.'],['Ziel','Sicher und tief in die Mitte oder cross. Der Return muss nur ins Feld.']],f:['Zu großes Ausholen, der Ball kommt zu spät.','Den Return wie einen Volley denken: kurz blocken und nach vorne durchschwingen.']},
@@ -415,6 +417,7 @@ const VIS_KID='Augen zu, eine Minute Kino im Kopf: Du machst den Split-Step, lä
 const BAG=['Schläger, am besten zwei','Overgrips','Trinkflasche, voll','Snack, z. B. Banane','Handtuch','Ersatzshirt und Socken','Bälle (beim Turnier vorher klären)','Pflaster und Tape','Kappe und Sonnencreme','Ansetzung: Uhrzeit, Anlage, Platz'];
 const PLAN=[['str','Meine Stärke heute','z. B. sichere Vorhand cross'],['a','Plan A','z. B. lang auf die Rückhand spielen'],['b','Plan B, falls es nicht läuft','z. B. höher und sicherer, mehr Slice'],['wort','Mein Fokus-Wort','z. B. Füße']];
 const MIDS=['aff','atem','vis','rout'];
+const strokeList=()=>STROKES.filter(z=>z.id!==(P().rh==='one'?'rh':'rh1'));
 const LV=['Alle','Basis','Aufbau','Fortgeschritten'];
 const ZR=[6.5,0,3.1,4.5],ZL=[1.37,0,3.1,4.5];
 const TACT=[
@@ -556,7 +559,7 @@ const blank=m=>({mode:m,done:{},fokus:[],favs:[],own:[],plan:{},bag:{},aff:0});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.p||!S.p.thomas||!S.p.philip){S={cur:'thomas',p:{thomas:blank('training'),philip:blank('match')}};S.p.thomas.fokus=['vh-1','af-2'];S.p.philip.fokus=['bs-2']}
-for(const k of ['thomas','philip']){S.p[k].tk=S.p[k].tk||{};S.p[k].tlv=S.p[k].tlv||0;S.p[k].surf=S.p[k].surf||'sand'}
+for(const k of ['thomas','philip']){S.p[k].tk=S.p[k].tk||{};S.p[k].tlv=S.p[k].tlv||0;S.p[k].surf=S.p[k].surf||'sand';S.p[k].rh=S.p[k].rh||(k==='thomas'?'one':'two')}
 const SURF={sand:'Sand wie in Paris: Der Ball springt höher und langsamer. Geduld, Länge und Topspin zahlen sich aus.',
  hard:'Hartplatz wie in New York und Melbourne: schneller, gleichmäßiger Absprung. Aufschlag und erster Ball zählen mehr, und gut aufwärmen, der Belag ist härter für die Gelenke.',
  carpet:'Teppich in der Halle: schnell und flach, kein Wind, keine Sonne. Kurz ausholen, früh treffen. Mit passenden Teppichschuhen spielen, abruptes Stoppen belastet Knie und Sprunggelenke. Die Halle ist im Winter oft kühl, also Aufwärmen nicht abkürzen.',
@@ -574,7 +577,7 @@ let cs='vh',T={id:null,left:0,h:null},A={on:false,h:null,n:0},rArm=null;
 function sections(){
  const p=P(),d=p.done,w=warmList();
  const a=[{k:'aufwaermen',n:'Aufwärmen',a:w.filter(x=>d['w:'+x.id]).length,b:w.length},
-  {k:'technik',n:'Technik',a:STROKES.filter(x=>d['s:'+x.id]).length,b:STROKES.length},
+  {k:'technik',n:'Technik',a:strokeList().filter(x=>d['s:'+x.id]).length,b:strokeList().length},
   {k:'mental',n:'Mental',a:MIDS.filter(x=>d['m:'+x]).length,b:MIDS.length}];
  if(isMatch())a.push({k:'spiel',n:'Matchplan',a:BAG.filter((x,i)=>p.bag[i]).length,b:BAG.length});
  return a;
@@ -643,12 +646,15 @@ function renderWarm(){
 }
 
 function renderStrokes(){
- const p=P(),d=p.done,s=STROKES.find(z=>z.id===cs);
- $('#chips').innerHTML=STROKES.map(z=>`<button class="chip ${z.id===cs?'sel':''} ${d['s:'+z.id]?'ok':''}" data-act="stroke" data-id="${z.id}">${z.n}</button>`).join('');
- const on=!!d['s:'+s.id],ix=STROKES.indexOf(s);
+ const p=P(),d=p.done,SL=strokeList();
+ if(!SL.some(z=>z.id===cs))cs=p.rh==='one'?'rh1':'rh';
+ const s=SL.find(z=>z.id===cs);
+ $('#rhsel').innerHTML='<span style="font-weight:600;align-self:center;margin-right:4px">Meine Rückhand:</span>'+[['one','Einhändig'],['two','Beidhändig']].map(o=>`<button class="chip ${p.rh===o[0]?'sel':''}" data-act="rhmode" data-v="${o[0]}" aria-pressed="${p.rh===o[0]}">${o[1]}</button>`).join('');
+ $('#chips').innerHTML=SL.map(z=>`<button class="chip ${z.id===cs?'sel':''} ${d['s:'+z.id]?'ok':''}" data-act="stroke" data-id="${z.id}">${z.n}</button>`).join('');
+ const on=!!d['s:'+s.id],ix=SL.indexOf(s);
  $('#spanel').innerHTML=`<div class="sp"><ol class="pts">${s.pts.map((q,i)=>{const id=s.id+'-'+i,f=p.fokus.includes(id);return `<li><span class="ph">${q[0]}</span><span>${q[1]}</span><button class="star" data-act="star" data-id="${id}" aria-pressed="${f}" aria-label="Als Fokus markieren">${STAR}</button></li>`}).join('')}</ol>
  <div class="side"><div class="word"><small>Merkwort ${s.n}</small><b>${s.w}</b></div><div class="fix"><span class="k">Typischer Fehler</span><p>${s.f[0]}</p><p><span class="k">Korrektur:</span> ${s.f[1]}</p></div>
- <div class="btnrow"><button class="btn pri" data-act="sdone" data-id="${s.id}" aria-pressed="${on}">${on?'Durchgegangen ✓':'Durchgegangen'}</button>${ix<STROKES.length-1?`<button class="btn" data-act="stroke" data-id="${STROKES[ix+1].id}">Weiter: ${STROKES[ix+1].n}</button>`:''}</div><p class="msg" id="smsg"></p></div></div>`;
+ <div class="btnrow"><button class="btn pri" data-act="sdone" data-id="${s.id}" aria-pressed="${on}">${on?'Durchgegangen ✓':'Durchgegangen'}</button>${ix<SL.length-1?`<button class="btn" data-act="stroke" data-id="${SL[ix+1].id}">Weiter: ${SL[ix+1].n}</button>`:''}</div><p class="msg" id="smsg"></p></div></div>`;
 }
 
 function renderMental(){
@@ -767,6 +773,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;
  const act=b.dataset.act,id=b.dataset.id,p=P();
  if(act==='prof'){if(S.cur!==b.dataset.v){S.cur=b.dataset.v;stopTimer();stopB();save();renderAll()}}
+ else if(act==='rhmode'){p.rh=b.dataset.v;save();renderStrokes();renderHead()}
  else if(act==='surf'){p.surf=b.dataset.v;save();renderHead()}
  else if(act==='mode'){p.mode=b.dataset.v;save();drawCourt();renderAll()}
  else if(act==='reset'){
