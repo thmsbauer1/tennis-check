@@ -23,6 +23,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1712);--ink:light-dark(#10241b,#ecf2ec);--mute:light-dark(#50625a,#a6b6ad);--line:light-dark(#dfe5e0,#24372d);--card:light-dark(#f3f6f2,#13231b);--clay:light-dark(#b4461f,#8a3415);--clay2:light-dark(#9c3b18,#722b11);--green:light-dark(#174a34,#0f3021);--green2:light-dark(#1f5c41,#174330);--ball:#d8f23a;--ballink:#14261c}
 :root{--court:#c4562c;--courtout:#b84b22;--courtframe:#8a3516}
 :root[data-surface=hard]{--clay:light-dark(#1f5fae,#184a87);--clay2:light-dark(#174d8f,#123a6b);--green:light-dark(#122a4d,#0c1d36);--green2:light-dark(#1d3d6b,#142c50);--court:#3b6fb3;--courtout:#4f8b58;--courtframe:#2f5f3a}
+:root[data-surface=carpet]{--clay:light-dark(#8e2e3b,#6f2330);--clay2:light-dark(#76242f,#5a1c27);--green:light-dark(#22303c,#151e27);--green2:light-dark(#2f4050,#202d3a);--court:#3f7d55;--courtout:#a33a3a;--courtframe:#5e2a2a}
 :root[data-surface=grass]{--clay:light-dark(#2e6b2b,#22521f);--clay2:light-dark(#245722,#1a4018);--green:light-dark(#3b2560,#2a1a45);--green2:light-dark(#4b3278,#3a2660);--court:#5b9b3f;--courtout:#4d8a35;--courtframe:#2e5a24}
 .gs{display:none}
 :root[data-surface=grass] .gs{display:inline}
@@ -45,6 +46,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
 .seg{display:inline-flex;background:rgba(0,0,0,.2);border-radius:999px;padding:4px;gap:4px}
 .seg button{border:0;background:none;color:#fff;min-height:40px;padding:0 16px;border-radius:999px;font-weight:600}
+.seg button{white-space:nowrap}
+#surfSeg{flex-wrap:wrap;border-radius:24px;gap:2px}
+#surfSeg button{padding:0 8px;font-size:14px}
+#surfSeg .sdot{margin-right:6px}
 .seg button[aria-pressed=true]{background:var(--ball);color:var(--ballink)}
 .ghost{border:1.5px solid rgba(255,255,255,.6);background:none;color:#fff;min-height:44px;padding:0 16px;border-radius:999px;font-weight:600}
 .ghost.arm{background:#fff;color:var(--clay2)}
@@ -227,6 +232,7 @@ footer{padding:22px max(5vw,16px) 36px;color:var(--mute);font-size:14px;border-t
     <button data-act="surf" data-v="sand" title="Sand wie in Paris"><span class="sdot" style="background:#c4562c"></span>Sand</button>
     <button data-act="surf" data-v="hard" title="Hartplatz wie in New York und Melbourne"><span class="sdot" style="background:#3b6fb3"></span>Hartplatz</button>
     <button data-act="surf" data-v="grass" title="Rasen wie in Wimbledon"><span class="sdot" style="background:#5b9b3f"></span>Rasen</button>
+    <button data-act="surf" data-v="carpet" title="Teppich in der Halle"><span class="sdot" style="background:#3f7d55;box-shadow:0 0 0 3px #a33a3a"></span>Teppich</button>
    </div>
   </div>
   <p class="small" id="surfTip"></p>
@@ -553,6 +559,7 @@ if(!S||!S.p||!S.p.thomas||!S.p.philip){S={cur:'thomas',p:{thomas:blank('training
 for(const k of ['thomas','philip']){S.p[k].tk=S.p[k].tk||{};S.p[k].tlv=S.p[k].tlv||0;S.p[k].surf=S.p[k].surf||'sand'}
 const SURF={sand:'Sand wie in Paris: Der Ball springt höher und langsamer. Geduld, Länge und Topspin zahlen sich aus.',
  hard:'Hartplatz wie in New York und Melbourne: schneller, gleichmäßiger Absprung. Aufschlag und erster Ball zählen mehr, und gut aufwärmen, der Belag ist härter für die Gelenke.',
+ carpet:'Teppich in der Halle: schnell und flach, kein Wind, keine Sonne. Kurz ausholen, früh treffen. Mit passenden Teppichschuhen spielen, abruptes Stoppen belastet Knie und Sprunggelenke. Die Halle ist im Winter oft kühl, also Aufwärmen nicht abkürzen.',
  grass:'Rasen wie in Wimbledon: Der Ball springt flach und schnell. Tief in die Knie gehen, Slice und Netzangriffe lohnen sich.'};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>S.p[S.cur];
@@ -798,7 +805,7 @@ $('#addf').addEventListener('submit',e=>{e.preventDefault();const v=$('#ownIn').
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.plan;if(!k)return;P().plan[k]=e.target.value;save();renderHead()});
 
 renderAll();
-const tc={sand:'#b4461f',hard:'#1f5fae',grass:'#2e6b2b'};
+const tc={sand:'#b4461f',hard:'#1f5fae',grass:'#2e6b2b',carpet:'#8e2e3b'};
 const syncTheme=()=>{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=tc[P().surf]||tc.sand};
 syncTheme();document.addEventListener('click',()=>setTimeout(syncTheme,0));
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
