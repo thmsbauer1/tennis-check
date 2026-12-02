@@ -11,7 +11,7 @@ Läuft unter `https://thmsbauer1.github.io/tennis-check/` und lässt sich auf de
 - **Aufwärmen:** Ü50-Programm (ca. 17 Min., Waden, Achillessehne, Schulter) und spielerisches Kinderprogramm (ca. 10 Min.), jede Übung mit Timer.
 - **Technik:** acht Schläge Phase für Phase (Rückhand je Profil einhändig oder beidhändig), Merkwort, typischer Fehler mit Korrektur. Bis zu drei Punkte als „Fokus heute“.
 - **Taktik & Spielzüge:** 15 animierte Spielzüge auf dem Platz, Basis bis Fortgeschritten, inkl. Doppel. Markieren, was sitzt.
-- **Mental:** Affirmationen (Erwachsene/Kinder), eigene Sätze, Atemübung 4-6, Kino im Kopf, Routine zwischen den Punkten, Merksätze.
+- **Mental:** Affirmationen zum Abschalten und fürs Spiel (Erwachsene/Kinder), eigene Sätze, Atemübung 4-6, Kino im Kopf, Routine zwischen den Punkten, Merksätze.
 
 „Neuer Durchgang“ setzt die Haken zurück, Fokus, Sätze und „sitzt“ bleiben.
 Gespeichert wird im Browser des jeweiligen Geräts (localStorage).

@@ -139,6 +139,9 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .aff .q{font-family:"Barlow Condensed";font-weight:700;font-size:clamp(30px,4.2vw,42px);line-height:1.08;text-wrap:balance}
 .aff .btnrow .btn{border-color:var(--ballink);color:var(--ballink)}
 .aff .btn.pri{background:var(--ballink);color:var(--ball)}
+.agrp{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.agrp button{min-height:40px;border-radius:999px;border:1.5px solid var(--ballink);background:none;color:var(--ballink);font-weight:700;padding:0 14px;font-size:15px}
+.agrp button[aria-pressed=true]{background:var(--ballink);color:var(--ball)}
 .aff .sub{font-size:14px;font-weight:600}
 .mine{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
 .mine li{display:flex;gap:8px;align-items:center;justify-content:space-between;background:rgba(0,0,0,.18);border-radius:10px;padding:4px 4px 4px 12px}
@@ -288,7 +291,7 @@ footer{padding:22px max(5vw,16px) 36px;color:var(--mute);font-size:14px;border-t
    <div class="mg">
     <div class="col">
      <div class="aff">
-      <div><div class="sub" id="affSub"></div><div class="q" id="affQ"></div></div>
+      <div><div class="agrp" id="agrp" role="group" aria-label="Art der Sätze"></div><div class="sub" id="affSub"></div><div class="q" id="affQ"></div></div>
       <div class="btnrow">
        <button class="btn pri" data-act="affnext">Nächster Satz</button>
        <button class="btn" data-act="affrand">Zufällig</button>
@@ -411,6 +414,7 @@ const STROKES=[
 ];
 const AFF_ADULT=['Ich spiele Ball für Ball.','Mein Körper weiß, was zu tun ist. Ich lasse ihn machen.','Fehler gehören dazu. Ich atme aus und mache weiter.','Ruhige Hand, klarer Kopf, schnelle Füße.','Ich spiele mit Plan und mit Mut.','Jede Trainingsstunde macht mich besser.','Ich bewerte nicht, ich korrigiere.','Ich genieße es, auf dem Platz zu stehen.','Ich bin gut aufgewärmt und gut vorbereitet.','Lockerer Arm, voller Schwung.'];
 const AFF_KID=['Ich gebe bei jedem Ball mein Bestes.','Fehler gehören dazu. Daraus lerne ich.','Ich bin schnell auf den Beinen.','Ich atme ruhig, bevor ich aufschlage.','Ich spiele mutig.','Nächster Punkt, neue Chance.','Ich bin fair zu meinem Gegner.','Ich habe Spaß am Spiel.','Ich kämpfe bis zum letzten Ball.','Ich habe viel trainiert und bin bereit.'];
+const AFF_AB=['Ich lasse den Alltag jetzt los. Hier zählt nur der Moment.','Alles, was außerhalb des Platzes ist, darf warten.','Ich bin ruhig, klar und voll im Moment.','Ich atme Ruhe ein, ich atme den Alltag aus.','Hier geht es nur um das Spiel, nicht um Gedanken.','Der Tennisplatz ist mein Raum für Ruhe und Spielfreude.'];
 const MERK=['Ball sehen, Ball treffen: bis auf die Saiten schauen.','Hoch übers Netz, tief ins Feld.','Cross ist sicher, longline mit Plan.','Füße zuerst, dann der Arm.','Erst Länge, dann Tempo.','Spiel den Punkt, nicht den Spielstand.','Nach dem Schlag zurück zur Mitte.','Zweiter Aufschlag: Spin und Höhe statt Hoffnung.','Bei Wind: kürzer ausholen, mehr Schritte.','Never change a winning game.'];
 const VIS_ADULT='Augen schließen, eine Minute. Sieh dich drei saubere Vorhände spielen: früh drehen, vorne treffen, hoch ausschwingen. Dann einen ruhigen Ballwurf und einen sicheren ersten Aufschlag. Spüre, wie locker der Arm dabei ist.';
 const VIS_KID='Augen zu, eine Minute Kino im Kopf: Du machst den Split-Step, läufst zum Ball und spielst eine starke Vorhand cross. Dann schlägst du auf und gewinnst den Punkt. Wie fühlt sich das an?';
@@ -559,7 +563,7 @@ const blank=m=>({mode:m,done:{},fokus:[],favs:[],own:[],plan:{},bag:{},aff:0});
 let S=null;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.p||!S.p.thomas||!S.p.philip){S={cur:'thomas',p:{thomas:blank('training'),philip:blank('match')}};S.p.thomas.fokus=['vh-1','af-2'];S.p.philip.fokus=['bs-2']}
-for(const k of ['thomas','philip']){S.p[k].tk=S.p[k].tk||{};S.p[k].tlv=S.p[k].tlv||0;S.p[k].surf=S.p[k].surf||'sand';S.p[k].rh=S.p[k].rh||(k==='thomas'?'one':'two')}
+for(const k of ['thomas','philip']){S.p[k].tk=S.p[k].tk||{};S.p[k].tlv=S.p[k].tlv||0;S.p[k].surf=S.p[k].surf||'sand';S.p[k].rh=S.p[k].rh||(k==='thomas'?'one':'two');S.p[k].ag=S.p[k].ag||(k==='thomas'?'ab':'spiel')}
 const SURF={sand:'Sand wie in Paris: Der Ball springt höher und langsamer. Geduld, Länge und Topspin zahlen sich aus.',
  hard:'Hartplatz wie in New York und Melbourne: schneller, gleichmäßiger Absprung. Aufschlag und erster Ball zählen mehr, und gut aufwärmen, der Belag ist härter für die Gelenke.',
  carpet:'Teppich in der Halle: schnell und flach, kein Wind, keine Sonne. Kurz ausholen, früh treffen. Mit passenden Teppichschuhen spielen, abruptes Stoppen belastet Knie und Sprunggelenke. Die Halle ist im Winter oft kühl, also Aufwärmen nicht abkürzen.',
@@ -568,7 +572,7 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>S.p[S.cur];
 const adult=()=>S.cur==='thomas';
 const warmList=()=>adult()?WARM_ADULT:WARM_KID;
-const affList=()=>adult()?AFF_ADULT:AFF_KID;
+const affList=()=>P().ag==='ab'?AFF_AB:(adult()?AFF_ADULT:AFF_KID);
 const isMatch=()=>P().mode==='match';
 const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const dur=s=>s%60===0?(s/60)+' Min':s>60?String(s/60).replace('.',',')+' Min':s+' s';
@@ -659,7 +663,8 @@ function renderStrokes(){
 
 function renderMental(){
  const p=P(),L=affList(),i=((p.aff%L.length)+L.length)%L.length,q=L[i];
- $('#affSub').textContent=`Affirmation ${i+1} von ${L.length}`;
+ $('#agrp').innerHTML=[['ab','Abschalten'],['spiel','Fürs Spiel']].map(o=>`<button data-act="agrp" data-v="${o[0]}" aria-pressed="${p.ag===o[0]}">${o[1]}</button>`).join('');
+ $('#affSub').textContent=`${p.ag==='ab'?'Ankommen und abschalten':'Affirmation'} · ${i+1} von ${L.length}`;
  $('#affQ').textContent=q;
  const fav=p.favs.includes(q);$('#affFav').textContent=fav?'Gemerkt ✓':'Merken';$('#affFav').setAttribute('aria-pressed',fav);
  const mine=[...p.favs.map((t,k)=>({t,k,src:'fav'})),...p.own.map((t,k)=>({t,k,src:'own'}))];
@@ -797,6 +802,7 @@ document.addEventListener('click',e=>{
  else if(act==='tnext'){stopAuto();const n=TACT.find(z=>z.id===ct).st.length-1;if(tsIdx<n)tGo(tsIdx+1,true)}
  else if(act==='tplay')playAuto();
  else if(act==='tsitzt'){p.tk[ct]=!p.tk[ct];save();tBtns();$('#tlist').querySelector(`[data-id="${ct}"]`).classList.toggle('ok',!!p.tk[ct]);renderHead()}
+ else if(act==='agrp'){p.ag=b.dataset.v;p.aff=0;save();renderMental()}
  else if(act==='affnext'){p.aff++;save();renderMental()}
  else if(act==='affrand'){const n=affList().length;let r=p.aff;while(n>1&&r%n===p.aff%n)r=Math.floor(Math.random()*n);p.aff=r;save();renderMental()}
  else if(act==='afffav'||act==='merkfav'){
